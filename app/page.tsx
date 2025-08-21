@@ -118,7 +118,7 @@ export default function Home() {
         <ContactSection />
       </motion.div>
 
-      <Footer profile={portfolioData.profile} />
+      <Footer />
     </main>
   )
 }

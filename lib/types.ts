@@ -126,4 +126,17 @@ export interface Contact {
     updatedAt: Date
 }
 
+export interface ContactSubmission {
+    _id?: string
+    name: string
+    email: string
+    subject?: string
+    message: string
+    ip?: string
+    userAgent?: string
+    createdAt: Date
+    status: 'unread' | 'read' | 'replied' | 'archived'
+    priority: 'low' | 'medium' | 'high'
+}
+
 

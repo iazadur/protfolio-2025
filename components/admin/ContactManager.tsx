@@ -38,7 +38,9 @@ export default function ContactManager() {
                 message: true
             },
             submitButtonText: 'Send Message'
-        }
+        },
+        createdAt: new Date(),
+        updatedAt: new Date()
     })
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)

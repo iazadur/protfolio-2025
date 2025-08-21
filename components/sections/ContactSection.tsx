@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Mail, Phone, MapPin, Send, Github, Linkedin, Twitter, Globe } from 'lucide-react'
 import { Contact } from '@/lib/types'
+import ContactForm from './ContactForm'
 
 export function ContactSection() {
   const [contact, setContact] = useState<Contact | null>(null)

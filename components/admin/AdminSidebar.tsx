@@ -68,6 +68,12 @@ const navigation = [
         description: 'Contact information'
     },
     {
+        name: 'Submissions',
+        href: '/admin/submissions',
+        icon: MessageSquare,
+        description: 'Contact form submissions'
+    },
+    {
         name: 'Blog',
         href: '/admin/blog',
         icon: FileText,

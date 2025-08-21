@@ -223,7 +223,7 @@ export function ExperienceSection({ experiences: propExperiences }: { experience
           >
             {displayExperiences.map((exp, index) => (
               <motion.div
-                key={exp._id || index}
+                key={('_id' in exp ? exp._id : null) || `static-${index}`}
                 variants={itemVariants}
                 className={`relative flex items-center ${index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
                   } flex-col md:space-x-8`}

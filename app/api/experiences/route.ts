@@ -13,7 +13,16 @@ export async function GET() {
       .sort({ startDate: -1 })
       .toArray()
 
-    return NextResponse.json(experiences)
+    // Normalize the data to ensure consistency
+    const normalizedExperiences = experiences.map(exp => ({
+      ...exp,
+      type: exp.type?.toLowerCase() || 'full-time',
+      period: exp.period || generatePeriod(exp.startDate, exp.endDate, exp.current),
+      technologies: exp.technologies || [],
+      achievements: exp.achievements || []
+    }))
+
+    return NextResponse.json(normalizedExperiences)
   } catch (error) {
     console.error('Error fetching experiences:', error)
     return NextResponse.json(
@@ -23,6 +32,23 @@ export async function GET() {
   }
 }
 
+// Helper function to generate period string
+function generatePeriod(startDate: Date, endDate?: Date, current?: boolean): string {
+  if (!startDate) return 'Unknown period'
+
+  const start = new Date(startDate)
+  const startStr = start.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+
+  if (current || !endDate) {
+    return `${startStr} – Present`
+  }
+
+  const end = new Date(endDate)
+  const endStr = end.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+
+  return `${startStr} – ${endStr}`
+}
+
 // POST new experience
 export async function POST(request: NextRequest) {
   try {
@@ -30,8 +56,21 @@ export async function POST(request: NextRequest) {
     const db = client.db('portfolio')
 
     const body = await request.json()
+
+    // Validate required fields
+    if (!body.title || !body.company || !body.description) {
+      return NextResponse.json(
+        { error: 'Missing required fields: title, company, description' },
+        { status: 400 }
+      )
+    }
+
     const experience = {
       ...body,
+      type: body.type?.toLowerCase() || 'full-time',
+      period: body.period || generatePeriod(body.startDate, body.endDate, body.current),
+      technologies: body.technologies || [],
+      achievements: body.achievements || [],
       createdAt: new Date(),
       updatedAt: new Date()
     }
@@ -60,10 +99,41 @@ export async function PUT(request: NextRequest) {
     const body = await request.json()
     const { _id, ...updateData } = body
 
+    if (!_id) {
+      return NextResponse.json(
+        { error: 'Missing _id field' },
+        { status: 400 }
+      )
+    }
+
+    // Validate required fields
+    if (!updateData.title || !updateData.company || !updateData.description) {
+      return NextResponse.json(
+        { error: 'Missing required fields: title, company, description' },
+        { status: 400 }
+      )
+    }
+
+    const normalizedUpdateData = {
+      ...updateData,
+      type: updateData.type?.toLowerCase() || 'full-time',
+      period: updateData.period || generatePeriod(updateData.startDate, updateData.endDate, updateData.current),
+      technologies: updateData.technologies || [],
+      achievements: updateData.achievements || [],
+      updatedAt: new Date()
+    }
+
     const result = await db.collection('experiences').updateOne(
       { _id: new ObjectId(_id) },
-      { $set: { ...updateData, updatedAt: new Date() } }
+      { $set: normalizedUpdateData }
     )
+
+    if (result.matchedCount === 0) {
+      return NextResponse.json(
+        { error: 'Experience not found' },
+        { status: 404 }
+      )
+    }
 
     return NextResponse.json({ message: 'Experience updated successfully' })
   } catch (error) {
