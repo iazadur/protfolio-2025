@@ -260,8 +260,8 @@ export default function ContactForm({ fields, submitButtonText }: ContactFormPro
                             className="mt-6"
                         >
                             <div className={`p-4 rounded-xl border ${submitStatus === 'success'
-                                    ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-                                    : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+                                ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+                                : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
                                 }`}>
                                 <div className="flex items-center gap-3">
                                     {submitStatus === 'success' ? (
@@ -275,14 +275,14 @@ export default function ContactForm({ fields, submitButtonText }: ContactFormPro
                                     )}
                                     <div>
                                         <h4 className={`font-medium ${submitStatus === 'success'
-                                                ? 'text-green-800 dark:text-green-200'
-                                                : 'text-red-800 dark:text-red-200'
+                                            ? 'text-green-800 dark:text-green-200'
+                                            : 'text-red-800 dark:text-red-200'
                                             }`}>
                                             {submitStatus === 'success' ? 'Message Sent!' : 'Error Occurred'}
                                         </h4>
                                         <p className={`text-sm ${submitStatus === 'success'
-                                                ? 'text-green-600 dark:text-green-400'
-                                                : 'text-red-600 dark:text-red-400'
+                                            ? 'text-green-600 dark:text-green-400'
+                                            : 'text-red-600 dark:text-red-400'
                                             }`}>
                                             {submitMessage}
                                         </p>

@@ -10,7 +10,7 @@ export default function MessagesPage() {
                     Messages Management
                 </h1>
                 <p className="text-gray-600 dark:text-slate-400">
-                    View and manage contact messages from your portfolio visitors.
+                    View and manage all incoming contact form messages.
                 </p>
             </div>
 

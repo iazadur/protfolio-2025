@@ -262,8 +262,15 @@ export function ServicesSection({ services: propServices }: { services?: Service
     }
 
     return (
-        <section id="services" className="py-20 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="services" className="py-20 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 relative overflow-hidden">
+            {/* Background Elements */}
+            <div className="absolute inset-0 overflow-hidden">
+                <div className="absolute top-20 right-20 w-64 h-64 bg-blue-200/30 dark:bg-blue-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse"></div>
+                <div className="absolute bottom-20 left-20 w-64 h-64 bg-purple-200/30 dark:bg-purple-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse animation-delay-2000"></div>
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-pink-200/30 dark:bg-pink-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse animation-delay-4000"></div>
+            </div>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <motion.div
                     variants={containerVariants}
                     initial="hidden"
@@ -272,7 +279,7 @@ export function ServicesSection({ services: propServices }: { services?: Service
                     className="text-center mb-16"
                 >
                     <motion.div variants={itemVariants}>
-                        <Badge variant="outline" className="mb-4 text-sm font-medium">
+                        <Badge variant="outline" className="mb-4 text-sm font-medium bg-gradient-to-r from-blue-500/20 to-purple-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30 dark:border-blue-400/30">
                             💼 Professional Services
                         </Badge>
                     </motion.div>
@@ -287,7 +294,7 @@ export function ServicesSection({ services: propServices }: { services?: Service
                     </motion.p>
                 </motion.div>
 
-                {/* Category Filter */}
+                {/* Enhanced Category Filter */}
                 <motion.div
                     variants={containerVariants}
                     initial="hidden"
@@ -300,9 +307,9 @@ export function ServicesSection({ services: propServices }: { services?: Service
                             key={category.id}
                             variants={itemVariants}
                             onClick={() => setSelectedCategory(category.id)}
-                            className={`px-6 py-3 rounded-full transition-all duration-300 ${selectedCategory === category.id
+                            className={`px-6 py-3 rounded-full transition-all duration-300 transform hover:scale-105 ${selectedCategory === category.id
                                 ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg'
-                                : 'bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700'
+                                : 'bg-white/60 dark:bg-slate-800/60 text-gray-700 dark:text-gray-300 hover:bg-white/80 dark:hover:bg-slate-800/80 backdrop-blur-sm border border-white/30 dark:border-slate-700/30'
                                 }`}
                         >
                             {category.label}
@@ -310,7 +317,7 @@ export function ServicesSection({ services: propServices }: { services?: Service
                     ))}
                 </motion.div>
 
-                {/* Services Grid */}
+                {/* Enhanced Services Grid */}
                 <motion.div
                     variants={containerVariants}
                     initial="hidden"
@@ -322,11 +329,10 @@ export function ServicesSection({ services: propServices }: { services?: Service
                         const IconComponent = getIcon(service.icon)
                         return (
                             <motion.div key={service._id || index} variants={itemVariants}>
-                                <Card className={`h-full hover:shadow-2xl transition-all duration-300 group relative overflow-hidden ${service.popular ? 'ring-2 ring-purple-500 ring-opacity-50' : ''
-                                    }`}>
+                                <Card className={`h-full hover:shadow-2xl transition-all duration-300 group relative overflow-hidden bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm border border-white/30 dark:border-slate-700/30 hover:bg-white/80 dark:hover:bg-slate-800/80 ${service.popular ? 'ring-2 ring-purple-500 ring-opacity-50' : ''}`}>
                                     {service.popular && (
                                         <div className="absolute top-4 right-4 z-10">
-                                            <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+                                            <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg">
                                                 <Star className="w-3 h-3 mr-1" />
                                                 Popular
                                             </Badge>
@@ -335,14 +341,14 @@ export function ServicesSection({ services: propServices }: { services?: Service
 
                                     <CardHeader className="pb-4">
                                         <div className="flex items-center space-x-4 mb-4">
-                                            <div className={`p-3 rounded-xl bg-gradient-to-r ${getComplexityColor(service.complexity)} text-white`}>
-                                                <IconComponent size={24} />
+                                            <div className={`p-4 rounded-2xl bg-gradient-to-r ${getComplexityColor(service.complexity)} text-white group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
+                                                <IconComponent size={28} />
                                             </div>
                                             <div className="flex-1">
-                                                <CardTitle className="text-xl group-hover:text-blue-600 transition-colors">
+                                                <CardTitle className="text-xl group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                                                     {service.name}
                                                 </CardTitle>
-                                                <Badge variant="outline" className="mt-1 capitalize">
+                                                <Badge variant="outline" className="mt-2 capitalize bg-gradient-to-r from-blue-500/20 to-purple-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30 dark:border-blue-400/30">
                                                     {service.complexity}
                                                 </Badge>
                                             </div>
@@ -353,10 +359,10 @@ export function ServicesSection({ services: propServices }: { services?: Service
                                     </CardHeader>
 
                                     <CardContent className="space-y-6">
-                                        {/* Pricing */}
-                                        <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-slate-800 rounded-lg">
+                                        {/* Enhanced Pricing */}
+                                        <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50/80 to-purple-50/80 dark:from-blue-900/30 dark:to-purple-900/30 rounded-xl border border-blue-200/50 dark:border-blue-700/30">
                                             <div className="flex items-center space-x-2">
-                                                <Clock className="w-4 h-4 text-gray-500" />
+                                                <Clock className="w-4 h-4 text-blue-500" />
                                                 <span className="text-sm text-gray-600 dark:text-gray-400">Hourly Rate</span>
                                             </div>
                                             <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
@@ -365,7 +371,7 @@ export function ServicesSection({ services: propServices }: { services?: Service
                                         </div>
 
                                         {service.fixedPrice && (
-                                            <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg">
+                                            <div className="flex items-center justify-between p-4 bg-gradient-to-r from-purple-50/80 to-pink-50/80 dark:from-purple-900/30 dark:to-pink-900/30 rounded-xl border border-purple-200/50 dark:border-purple-700/30">
                                                 <div className="flex items-center space-x-2">
                                                     <DollarSign className="w-4 h-4 text-purple-500" />
                                                     <span className="text-sm text-gray-600 dark:text-gray-400">Project Rate</span>
@@ -376,8 +382,8 @@ export function ServicesSection({ services: propServices }: { services?: Service
                                             </div>
                                         )}
 
-                                        {/* Delivery Time */}
-                                        <div className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                        {/* Enhanced Delivery Time */}
+                                        <div className="flex items-center justify-between p-4 bg-gradient-to-r from-green-50/80 to-emerald-50/80 dark:from-green-900/30 dark:to-emerald-900/30 rounded-xl border border-green-200/50 dark:border-green-700/30">
                                             <div className="flex items-center space-x-2">
                                                 <Calendar className="w-4 h-4 text-green-500" />
                                                 <span className="text-sm text-gray-600 dark:text-gray-400">Delivery</span>
@@ -387,9 +393,12 @@ export function ServicesSection({ services: propServices }: { services?: Service
                                             </span>
                                         </div>
 
-                                        {/* Features */}
+                                        {/* Enhanced Features */}
                                         <div>
-                                            <h4 className="font-semibold text-gray-900 dark:text-white mb-3">What's Included</h4>
+                                            <h4 className="font-semibold text-gray-900 dark:text-white mb-3 flex items-center">
+                                                <Check className="w-4 h-4 mr-2 text-green-500" />
+                                                What's Included
+                                            </h4>
                                             <ul className="space-y-2">
                                                 {service.features.slice(0, 6).map((feature, featureIndex) => (
                                                     <li key={featureIndex} className="flex items-start space-x-2">
@@ -405,13 +414,13 @@ export function ServicesSection({ services: propServices }: { services?: Service
                                             </ul>
                                         </div>
 
-                                        {/* Action Buttons */}
+                                        {/* Enhanced Action Buttons */}
                                         <div className="space-y-3 pt-4 border-t border-gray-200 dark:border-gray-700">
-                                            <Button className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white">
+                                            <Button className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
                                                 Get Quote
                                                 <ArrowRight className="w-4 h-4 ml-2" />
                                             </Button>
-                                            <Button variant="outline" className="w-full">
+                                            <Button variant="outline" className="w-full border-2 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300 transform hover:scale-105 hover:border-blue-500 dark:hover:border-blue-400">
                                                 Schedule Consultation
                                             </Button>
                                         </div>
@@ -422,29 +431,29 @@ export function ServicesSection({ services: propServices }: { services?: Service
                     })}
                 </motion.div>
 
-                {/* CTA Section */}
+                {/* Enhanced CTA Section */}
                 <motion.div
                     variants={containerVariants}
                     initial="hidden"
                     whileInView="visible"
                     viewport={{ once: true }}
-                    className="mt-20 text-center"
+                    className="mt-20"
                 >
                     <motion.div variants={itemVariants}>
-                        <Card className="p-8 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 border-none">
+                        <Card className="p-8 bg-gradient-to-r from-blue-50/80 to-purple-50/80 dark:from-blue-900/30 dark:to-purple-900/30 border border-blue-200/50 dark:border-blue-700/30 backdrop-blur-sm">
                             <CardContent className="p-0">
-                                <h3 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white">
+                                <h3 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white text-center">
                                     Need Something Custom?
                                 </h3>
-                                <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-2xl mx-auto">
+                                <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-2xl mx-auto text-center">
                                     I offer flexible pricing and custom solutions for unique requirements.
                                     Let's discuss your project and find the perfect solution for your needs.
                                 </p>
                                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                                    <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white">
+                                    <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
                                         Start a Project
                                     </Button>
-                                    <Button variant="outline" size="lg">
+                                    <Button variant="outline" size="lg" className="border-2 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300 transform hover:scale-105 hover:border-blue-500 dark:hover:border-blue-400">
                                         View Portfolio
                                     </Button>
                                 </div>
@@ -453,6 +462,26 @@ export function ServicesSection({ services: propServices }: { services?: Service
                     </motion.div>
                 </motion.div>
             </div>
+
+            <style jsx>{`
+                @keyframes pulse {
+                    0%, 100% {
+                        opacity: 0.6;
+                    }
+                    50% {
+                        opacity: 0.3;
+                    }
+                }
+                .animate-pulse {
+                    animation: pulse 4s ease-in-out infinite;
+                }
+                .animation-delay-2000 {
+                    animation-delay: 2s;
+                }
+                .animation-delay-4000 {
+                    animation-delay: 4s;
+                }
+            `}</style>
         </section>
     )
 }

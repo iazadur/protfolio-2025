@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Mail, Phone, MapPin, Send, Github, Linkedin, Twitter, Globe } from 'lucide-react'
 import { Contact } from '@/lib/types'
 import ContactForm from './ContactForm'
+import { Badge } from '@/components/ui/badge'
 
 export function ContactSection() {
   const [contact, setContact] = useState<Contact | null>(null)
@@ -32,7 +33,7 @@ export function ContactSection() {
 
   if (loading || !contact) {
     return (
-      <section id="contact" className="py-20 bg-white/50 dark:bg-slate-800/50">
+      <section id="contact" className="py-20 bg-gradient-to-br from-white/80 via-blue-50/80 to-indigo-100/80 dark:from-slate-800/80 dark:via-slate-700/80 dark:to-slate-800/80 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
@@ -116,8 +117,15 @@ export function ContactSection() {
   }
 
   return (
-    <section id="contact" className="py-20 bg-white/50 dark:bg-slate-800/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="contact" className="py-20 bg-gradient-to-br from-white/80 via-blue-50/80 to-indigo-100/80 dark:from-slate-800/80 dark:via-slate-700/80 dark:to-slate-800/80 relative overflow-hidden">
+      {/* Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-20 right-20 w-64 h-64 bg-blue-200/30 dark:bg-blue-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse"></div>
+        <div className="absolute bottom-20 left-20 w-64 h-64 bg-purple-200/30 dark:bg-purple-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse animation-delay-2000"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-pink-200/30 dark:bg-pink-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse animation-delay-4000"></div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -125,6 +133,11 @@ export function ContactSection() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
+          <motion.div variants={itemVariants} className="mb-6">
+            <Badge variant="outline" className="mb-4 text-sm font-medium bg-gradient-to-r from-blue-500/20 to-purple-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30 dark:border-blue-400/30">
+              📞 Get In Touch
+            </Badge>
+          </motion.div>
           <motion.h2
             variants={itemVariants}
             className="text-3xl md:text-4xl font-bold mb-4"
@@ -140,7 +153,7 @@ export function ContactSection() {
         </motion.div>
 
         <div className="grid lg:grid-cols-2 gap-12">
-          {/* Contact Information */}
+          {/* Enhanced Contact Information */}
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -163,18 +176,18 @@ export function ContactSection() {
                 <motion.a
                   key={index}
                   href={info.href}
-                  whileHover={{ scale: 1.02 }}
+                  whileHover={{ scale: 1.02, y: -2 }}
                   whileTap={{ scale: 0.98 }}
                   className="block"
                 >
-                  <Card className="p-4 hover:shadow-lg transition-all duration-300 group cursor-pointer">
+                  <Card className="p-4 hover:shadow-xl transition-all duration-300 group cursor-pointer bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm border border-white/30 dark:border-slate-700/30 hover:bg-white/80 dark:hover:bg-slate-800/80">
                     <CardContent className="p-0">
                       <div className="flex items-center space-x-4">
-                        <div className={`p-3 rounded-lg bg-gradient-to-r ${info.color} text-white`}>
-                          <info.icon size={20} />
+                        <div className={`p-4 rounded-2xl bg-gradient-to-r ${info.color} text-white group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
+                          <info.icon size={24} />
                         </div>
                         <div>
-                          <h4 className="font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 transition-colors">
+                          <h4 className="font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                             {info.title}
                           </h4>
                           <p className="text-gray-600 dark:text-gray-400">
@@ -189,7 +202,8 @@ export function ContactSection() {
             </motion.div>
 
             <motion.div variants={itemVariants}>
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-4">
+              <h4 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                <Globe className="w-5 h-5 mr-2 text-blue-500" />
                 Follow Me
               </h4>
               <div className="flex space-x-4">
@@ -199,18 +213,18 @@ export function ContactSection() {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    whileHover={{ scale: 1.1 }}
+                    whileHover={{ scale: 1.1, y: -2 }}
                     whileTap={{ scale: 0.9 }}
-                    className={`p-3 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 ${social.color} transition-all duration-300`}
+                    className={`p-4 rounded-2xl bg-gradient-to-r from-gray-100 to-gray-200 dark:from-slate-700 dark:to-slate-600 text-gray-600 dark:text-gray-400 ${social.color} transition-all duration-300 shadow-md hover:shadow-xl backdrop-blur-sm border border-white/30 dark:border-slate-600/30`}
                   >
-                    <social.icon size={20} />
+                    <social.icon size={24} />
                   </motion.a>
                 ))}
               </div>
             </motion.div>
           </motion.div>
 
-          {/* Contact Form */}
+          {/* Enhanced Contact Form */}
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -218,117 +232,19 @@ export function ContactSection() {
             viewport={{ once: true }}
           >
             <motion.div variants={itemVariants}>
-              <Card className="p-8 hover:shadow-xl transition-all duration-300">
+              <Card className="p-8 hover:shadow-2xl transition-all duration-300 bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm border border-white/30 dark:border-slate-700/30 hover:bg-white/80 dark:hover:bg-slate-800/80">
                 <CardHeader className="p-0 mb-6">
-                  <CardTitle className="text-xl text-gray-900 dark:text-white">
+                  <CardTitle className="text-xl text-gray-900 dark:text-white flex items-center">
+                    <Send className="w-5 h-5 mr-2 text-blue-500" />
                     Send Me a Message
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
                   {contact.formSettings.enabled ? (
-                    <form className="space-y-6">
-                      {contact.formSettings.fields.name && contact.formSettings.fields.email && (
-                        <div className="grid md:grid-cols-2 gap-4">
-                          {contact.formSettings.fields.name && (
-                            <div>
-                              <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                Name
-                              </label>
-                              <input
-                                type="text"
-                                id="name"
-                                name="name"
-                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white transition-all duration-300"
-                                placeholder="Your Name"
-                              />
-                            </div>
-                          )}
-                          {contact.formSettings.fields.email && (
-                            <div>
-                              <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                Email
-                              </label>
-                              <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white transition-all duration-300"
-                                placeholder="your.email@example.com"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {contact.formSettings.fields.name && !contact.formSettings.fields.email && (
-                        <div>
-                          <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Name
-                          </label>
-                          <input
-                            type="text"
-                            id="name"
-                            name="name"
-                            className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white transition-all duration-300"
-                            placeholder="Your Name"
-                          />
-                        </div>
-                      )}
-
-                      {!contact.formSettings.fields.name && contact.formSettings.fields.email && (
-                        <div>
-                          <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Email
-                          </label>
-                          <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white transition-all duration-300"
-                            placeholder="your.email@example.com"
-                          />
-                        </div>
-                      )}
-
-                      {contact.formSettings.fields.subject && (
-                        <div>
-                          <label htmlFor="subject" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Subject
-                          </label>
-                          <input
-                            type="text"
-                            id="subject"
-                            name="subject"
-                            className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white transition-all duration-300"
-                            placeholder="Project Discussion"
-                          />
-                        </div>
-                      )}
-
-                      {contact.formSettings.fields.message && (
-                        <div>
-                          <label htmlFor="message" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Message
-                          </label>
-                          <textarea
-                            id="message"
-                            name="message"
-                            rows={5}
-                            className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white transition-all duration-300 resize-none"
-                            placeholder="Tell me about your project..."
-                          ></textarea>
-                        </div>
-                      )}
-
-                      <Button
-                        type="submit"
-                        size="lg"
-                        className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
-                      >
-                        <Send className="mr-2 h-5 w-5" />
-                        {contact.formSettings.submitButtonText}
-                      </Button>
-                    </form>
+                    <ContactForm
+                      fields={contact.formSettings.fields}
+                      submitButtonText={contact.formSettings.submitButtonText}
+                    />
                   ) : (
                     <div className="text-center py-8">
                       <p className="text-gray-500 dark:text-gray-400">
@@ -341,7 +257,64 @@ export function ContactSection() {
             </motion.div>
           </motion.div>
         </div>
+
+        {/* Enhanced Contact Summary */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="mt-16"
+        >
+          <motion.div variants={itemVariants}>
+            <Card className="p-8 bg-gradient-to-r from-blue-50/80 to-purple-50/80 dark:from-blue-900/30 dark:to-purple-900/30 border border-blue-200/50 dark:border-blue-700/30 backdrop-blur-sm">
+              <CardContent className="p-0">
+                <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white text-center">
+                  Contact Overview
+                </h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="text-center p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30">
+                    <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">24/7</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Response</div>
+                  </div>
+                  <div className="text-center p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30">
+                    <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">1hr</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Avg Reply</div>
+                  </div>
+                  <div className="text-center p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30">
+                    <div className="text-2xl font-bold text-green-600 dark:text-green-400">100%</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Success</div>
+                  </div>
+                  <div className="text-center p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30">
+                    <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">Free</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Consultation</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </motion.div>
       </div>
+
+      <style jsx>{`
+        @keyframes pulse {
+          0%, 100% {
+            opacity: 0.6;
+          }
+          50% {
+            opacity: 0.3;
+          }
+        }
+        .animate-pulse {
+          animation: pulse 4s ease-in-out infinite;
+        }
+        .animation-delay-2000 {
+          animation-delay: 2s;
+        }
+        .animation-delay-4000 {
+          animation-delay: 4s;
+        }
+      `}</style>
     </section>
   )
 }

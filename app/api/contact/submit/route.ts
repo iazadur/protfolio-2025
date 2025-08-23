@@ -6,11 +6,9 @@ interface ContactSubmission {
     email: string
     subject?: string
     message: string
-    ip?: string
-    userAgent?: string
+    status: 'unread' | 'read' | 'archived'
     createdAt: Date
-    status: 'unread' | 'read' | 'replied' | 'archived'
-    priority: 'low' | 'medium' | 'high'
+    updatedAt: Date
 }
 
 async function sendToDiscord(contactData: ContactSubmission) {
@@ -113,24 +111,22 @@ export async function POST(request: NextRequest) {
         const client = await clientPromise
         const db = client.db('portfolio')
 
-        // Create contact submission
-        const contactSubmission: ContactSubmission = {
+        // Create message document
+        const messageDoc: ContactSubmission = {
             name: name.trim(),
             email: email.trim().toLowerCase(),
-            subject: subject?.trim() || '',
+            subject: subject?.trim() || 'Contact Form Message',
             message: message.trim(),
-            ip: request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown',
-            userAgent: request.headers.get('user-agent') || 'unknown',
+            status: 'unread' as const,
             createdAt: new Date(),
-            status: 'unread',
-            priority: 'medium'
+            updatedAt: new Date()
         }
 
-        // Store in database
-        const result = await db.collection('contact_submissions').insertOne(contactSubmission)
+        // Store in messages collection (same as admin messages)
+        const result = await db.collection('messages').insertOne(messageDoc)
 
         // Send to Discord webhook
-        const discordSuccess = await sendToDiscord(contactSubmission)
+        const discordSuccess = await sendToDiscord(messageDoc)
 
         return NextResponse.json({
             message: 'Message sent successfully!',

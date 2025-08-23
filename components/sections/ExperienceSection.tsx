@@ -164,7 +164,7 @@ export function ExperienceSection({ experiences: propExperiences }: { experience
 
   if (loading) {
     return (
-      <section id="experience" className="py-20 bg-white/50 dark:bg-slate-800/50">
+      <section id="experience" className="py-20 bg-gradient-to-br from-white/80 via-blue-50/80 to-indigo-100/80 dark:from-slate-800/80 dark:via-slate-700/80 dark:to-slate-800/80 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
@@ -187,8 +187,15 @@ export function ExperienceSection({ experiences: propExperiences }: { experience
   }
 
   return (
-    <section id="experience" className="py-20 bg-white/50 dark:bg-slate-800/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="experience" className="py-20 bg-gradient-to-br from-white/80 via-blue-50/80 to-indigo-100/80 dark:from-slate-800/80 dark:via-slate-700/80 dark:to-slate-800/80 relative overflow-hidden">
+      {/* Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-20 right-20 w-64 h-64 bg-blue-200/30 dark:bg-blue-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse"></div>
+        <div className="absolute bottom-20 left-20 w-64 h-64 bg-purple-200/30 dark:bg-purple-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse animation-delay-2000"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-pink-200/30 dark:bg-pink-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse animation-delay-4000"></div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -196,6 +203,11 @@ export function ExperienceSection({ experiences: propExperiences }: { experience
           viewport={{ once: true }}
           className="text-center mb-16"
         >
+          <motion.div variants={itemVariants} className="mb-6">
+            <Badge variant="outline" className="mb-4 text-sm font-medium bg-gradient-to-r from-blue-500/20 to-purple-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30 dark:border-blue-400/30">
+              💼 Professional Journey
+            </Badge>
+          </motion.div>
           <motion.h2
             variants={itemVariants}
             className="text-3xl md:text-4xl font-bold mb-4"
@@ -211,8 +223,8 @@ export function ExperienceSection({ experiences: propExperiences }: { experience
         </motion.div>
 
         <div className="relative">
-          {/* Timeline line */}
-          <div className="absolute left-4 md:left-1/2 transform md:-translate-x-px top-0 bottom-0 w-0.5 bg-gradient-to-b from-blue-500 to-purple-500"></div>
+          {/* Enhanced Timeline line */}
+          <div className="absolute left-4 md:left-1/2 transform md:-translate-x-px top-0 bottom-0 w-1 bg-gradient-to-b from-blue-500 via-purple-500 to-pink-500 shadow-lg"></div>
 
           <motion.div
             variants={containerVariants}
@@ -228,54 +240,60 @@ export function ExperienceSection({ experiences: propExperiences }: { experience
                 className={`relative flex items-center ${index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
                   } flex-col md:space-x-8`}
               >
-                {/* Timeline dot */}
-                <div className="absolute left-4 md:left-1/2 transform md:-translate-x-1/2 w-4 h-4 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full border-4 border-white dark:border-slate-900 z-10"></div>
+                {/* Enhanced Timeline dot */}
+                <div className="absolute left-4 md:left-1/2 transform md:-translate-x-1/2 w-6 h-6 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full border-4 border-white dark:border-slate-900 z-10 shadow-lg group-hover:scale-125 transition-transform duration-300"></div>
 
                 {/* Content */}
                 <div className={`w-full md:w-1/2 ml-12 md:ml-0 ${index % 2 === 0 ? 'md:pr-8' : 'md:pl-8'}`}>
-                  <Card className="hover:shadow-xl transition-all duration-300 group">
+                  <Card className="hover:shadow-2xl transition-all duration-300 group bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm border border-white/30 dark:border-slate-700/30 hover:bg-white/80 dark:hover:bg-slate-800/80">
                     <CardHeader>
-                      <div className="flex items-start justify-between mb-2">
+                      <div className="flex items-start justify-between mb-3">
                         <div>
-                          <CardTitle className="text-xl group-hover:text-blue-600 transition-colors">
+                          <CardTitle className="text-xl group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                             {exp.title}
                           </CardTitle>
-                          <div className="flex items-center space-x-2 mt-1">
-                            <Building size={16} className="text-gray-500" />
+                          <div className="flex items-center space-x-2 mt-2">
+                            <Building size={18} className="text-gray-500" />
                             <span className="text-lg font-semibold text-gray-700 dark:text-gray-300">
                               {exp.company}
                             </span>
                           </div>
                         </div>
-                        <Badge variant={exp.type === 'full-time' ? 'default' : exp.type === 'freelance' ? 'secondary' : 'outline'}>
+                        <Badge
+                          variant={exp.type === 'full-time' ? 'default' : exp.type === 'freelance' ? 'secondary' : 'outline'}
+                          className={`${exp.type === 'full-time' ? 'bg-gradient-to-r from-blue-500 to-cyan-500' :
+                              exp.type === 'freelance' ? 'bg-gradient-to-r from-purple-500 to-pink-500' :
+                                'bg-gradient-to-r from-gray-500 to-slate-600'
+                            } text-white border-none shadow-lg`}
+                        >
                           {exp.type}
                         </Badge>
                       </div>
                       <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 space-y-1 sm:space-y-0 text-sm text-gray-600 dark:text-gray-400">
                         <div className="flex items-center space-x-1">
-                          <Calendar size={14} />
+                          <Calendar size={16} />
                           <span>{exp.period}</span>
                         </div>
                         <div className="flex items-center space-x-1">
-                          <MapPin size={14} />
+                          <MapPin size={16} />
                           <span>{exp.location}</span>
                         </div>
                       </div>
                     </CardHeader>
                     <CardContent>
-                      <p className="text-gray-600 dark:text-gray-400 mb-4">
+                      <p className="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">
                         {exp.description}
                       </p>
 
                       <div className="mb-4">
-                        <h4 className="font-semibold text-gray-900 dark:text-white mb-2 flex items-center">
-                          <TrendingUp size={16} className="mr-2" />
+                        <h4 className="font-semibold text-gray-900 dark:text-white mb-3 flex items-center">
+                          <TrendingUp size={18} className="mr-2 text-blue-500" />
                           Key Achievements
                         </h4>
-                        <ul className="space-y-1">
+                        <ul className="space-y-2">
                           {exp.achievements.map((achievement: string, achIndex: number) => (
                             <li key={achIndex} className="text-sm text-gray-600 dark:text-gray-400 flex items-start">
-                              <span className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+                              <span className="w-2 h-2 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
                               {achievement}
                             </li>
                           ))}
@@ -283,10 +301,10 @@ export function ExperienceSection({ experiences: propExperiences }: { experience
                       </div>
 
                       <div>
-                        <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Technologies</h4>
+                        <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Technologies</h4>
                         <div className="flex flex-wrap gap-2">
                           {exp.technologies.map((tech: string) => (
-                            <Badge key={tech} variant="outline" className="text-xs">
+                            <Badge key={tech} variant="outline" className="text-xs bg-gradient-to-r from-blue-500/20 to-purple-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30 dark:border-blue-400/30 hover:from-blue-500/30 hover:to-purple-500/30 transition-all duration-300">
                               {tech}
                             </Badge>
                           ))}
@@ -302,7 +320,64 @@ export function ExperienceSection({ experiences: propExperiences }: { experience
             ))}
           </motion.div>
         </div>
+
+        {/* Enhanced Experience Summary */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="mt-16"
+        >
+          <motion.div variants={itemVariants}>
+            <Card className="p-8 bg-gradient-to-r from-blue-50/80 to-purple-50/80 dark:from-blue-900/30 dark:to-purple-900/30 border border-blue-200/50 dark:border-blue-700/30 backdrop-blur-sm">
+              <CardContent className="p-0">
+                <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white text-center">
+                  Experience Overview
+                </h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="text-center p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30">
+                    <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{displayExperiences.length}</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Positions</div>
+                  </div>
+                  <div className="text-center p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30">
+                    <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">4+</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Years</div>
+                  </div>
+                  <div className="text-center p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30">
+                    <div className="text-2xl font-bold text-green-600 dark:text-green-400">5+</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Team Lead</div>
+                  </div>
+                  <div className="text-center p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30">
+                    <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">100+</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Projects</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </motion.div>
       </div>
+
+      <style jsx>{`
+        @keyframes pulse {
+          0%, 100% {
+            opacity: 0.6;
+          }
+          50% {
+            opacity: 0.3;
+          }
+        }
+        .animate-pulse {
+          animation: pulse 4s ease-in-out infinite;
+        }
+        .animation-delay-2000 {
+          animation-delay: 2s;
+        }
+        .animation-delay-4000 {
+          animation-delay: 4s;
+        }
+      `}</style>
     </section>
   )
 }

@@ -30,32 +30,49 @@ export async function POST(request: NextRequest) {
     const db = client.db('portfolio')
 
     const body = await request.json()
-    const { name, email, subject, message } = body
 
-    // Basic validation
-    if (!name || !email || !message) {
+    // Validate required fields
+    if (!body.name || !body.email || !body.message) {
       return NextResponse.json(
-        { error: 'Name, email, and message are required' },
+        { error: 'Missing required fields: name, email, message' },
         { status: 400 }
       )
     }
 
-    const messageData = {
-      name,
-      email,
-      subject: subject || 'Contact Form Submission',
-      message,
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(body.email)) {
+      return NextResponse.json(
+        { error: 'Invalid email format' },
+        { status: 400 }
+      )
+    }
+
+    const message = {
+      name: body.name.trim(),
+      email: body.email.trim().toLowerCase(),
+      subject: body.subject?.trim() || 'Contact Form Message',
+      message: body.message.trim(),
       status: 'unread',
-      priority: 'medium',
       createdAt: new Date(),
       updatedAt: new Date()
     }
 
-    const result = await db.collection('messages').insertOne(messageData)
+    const result = await db.collection('messages').insertOne(message)
+
+    // Send Discord notification if webhook URL is configured
+    if (process.env.DISCORD_WEBHOOK_URL) {
+      try {
+        await sendDiscordNotification(message)
+      } catch (discordError) {
+        console.error('Discord notification failed:', discordError)
+        // Don't fail the main request if Discord fails
+      }
+    }
 
     return NextResponse.json(
       {
-        message: 'Message sent successfully!',
+        message: 'Message sent successfully',
         id: result.insertedId
       },
       { status: 201 }
@@ -69,7 +86,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// PUT update message (mark as read, replied, etc.)
+// PUT update message (mark as read, archive, etc.)
 export async function PUT(request: NextRequest) {
   try {
     const client = await clientPromise
@@ -78,10 +95,24 @@ export async function PUT(request: NextRequest) {
     const body = await request.json()
     const { _id, ...updateData } = body
 
+    if (!_id) {
+      return NextResponse.json(
+        { error: 'Message ID is required' },
+        { status: 400 }
+      )
+    }
+
     const result = await db.collection('messages').updateOne(
       { _id: new ObjectId(_id) },
       { $set: { ...updateData, updatedAt: new Date() } }
     )
+
+    if (result.matchedCount === 0) {
+      return NextResponse.json(
+        { error: 'Message not found' },
+        { status: 404 }
+      )
+    }
 
     return NextResponse.json({ message: 'Message updated successfully' })
   } catch (error) {
@@ -101,7 +132,7 @@ export async function DELETE(request: NextRequest) {
 
     if (!id) {
       return NextResponse.json(
-        { error: 'Missing id parameter' },
+        { error: 'Message ID is required' },
         { status: 400 }
       )
     }
@@ -128,4 +159,55 @@ export async function DELETE(request: NextRequest) {
       { status: 500 }
     )
   }
+}
+
+// Discord notification function
+async function sendDiscordNotification(message: any) {
+  if (!process.env.DISCORD_WEBHOOK_URL) return
+
+  const webhookData = {
+    embeds: [{
+      title: '📧 New Contact Form Message',
+      description: message.message.length > 200
+        ? message.message.substring(0, 200) + '...'
+        : message.message,
+      color: 0x00b0f4, // Blue color
+      fields: [
+        {
+          name: '👤 From',
+          value: message.name,
+          inline: true
+        },
+        {
+          name: '📧 Email',
+          value: message.email,
+          inline: true
+        },
+        {
+          name: '📅 Time',
+          value: new Date().toLocaleString('en-US', {
+            timeZone: 'Asia/Dhaka',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }),
+          inline: true
+        }
+      ],
+      footer: {
+        text: 'Portfolio Contact Form'
+      },
+      timestamp: new Date().toISOString()
+    }]
+  }
+
+  await fetch(process.env.DISCORD_WEBHOOK_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(webhookData)
+  })
 }

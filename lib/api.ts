@@ -1,6 +1,40 @@
 // API client for fetching data from the backend
 
 /**
+ * Server-side function to fetch all portfolio data at once
+ * This is used for server-side rendering and SEO optimization
+ */
+export async function getPortfolioData() {
+    try {
+        const [profile, projects, experiences, skills, services] = await Promise.all([
+            getProfile(),
+            getProjects(),
+            getExperiences(),
+            getSkills(),
+            getServices()
+        ])
+
+        return {
+            profile,
+            projects,
+            experiences,
+            skills,
+            services
+        }
+    } catch (error) {
+        console.error('Error fetching portfolio data:', error)
+        // Return empty data structure on error
+        return {
+            profile: null,
+            projects: [],
+            experiences: [],
+            skills: [],
+            services: []
+        }
+    }
+}
+
+/**
  * Fetch profile data
  */
 export async function getProfile() {
@@ -56,6 +90,17 @@ export async function getSkills() {
 }
 
 /**
+ * Fetch all services
+ */
+export async function getServices() {
+    const res = await fetch('/api/services');
+    if (!res.ok) {
+        throw new Error('Failed to fetch services');
+    }
+    return res.json();
+}
+
+/**
  * Send a contact message
  */
 export async function sendMessage(data: any) {
@@ -104,7 +149,6 @@ export async function updateProfile(data: any) {
     if (!res.ok) {
         throw new Error('Failed to update profile');
     }
-
     return res.json();
 }
 
@@ -123,7 +167,6 @@ export async function createProject(data: any) {
     if (!res.ok) {
         throw new Error('Failed to create project');
     }
-
     return res.json();
 }
 
@@ -142,7 +185,6 @@ export async function updateProject(id: string, data: any) {
     if (!res.ok) {
         throw new Error('Failed to update project');
     }
-
     return res.json();
 }
 
@@ -157,7 +199,6 @@ export async function deleteProject(id: string) {
     if (!res.ok) {
         throw new Error('Failed to delete project');
     }
-
     return res.json();
 }
 
@@ -176,7 +217,6 @@ export async function createExperience(data: any) {
     if (!res.ok) {
         throw new Error('Failed to create experience');
     }
-
     return res.json();
 }
 
@@ -195,7 +235,6 @@ export async function updateExperience(id: string, data: any) {
     if (!res.ok) {
         throw new Error('Failed to update experience');
     }
-
     return res.json();
 }
 
@@ -210,7 +249,6 @@ export async function deleteExperience(id: string) {
     if (!res.ok) {
         throw new Error('Failed to delete experience');
     }
-
     return res.json();
 }
 
@@ -229,7 +267,6 @@ export async function createSkill(data: any) {
     if (!res.ok) {
         throw new Error('Failed to create skill');
     }
-
     return res.json();
 }
 
@@ -248,7 +285,6 @@ export async function updateSkill(id: string, data: any) {
     if (!res.ok) {
         throw new Error('Failed to update skill');
     }
-
     return res.json();
 }
 
@@ -263,6 +299,55 @@ export async function deleteSkill(id: string) {
     if (!res.ok) {
         throw new Error('Failed to delete skill');
     }
+    return res.json();
+}
 
+/**
+ * Create service
+ */
+export async function createService(data: any) {
+    const res = await fetch('/api/services', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+    });
+
+    if (!res.ok) {
+        throw new Error('Failed to create service');
+    }
+    return res.json();
+}
+
+/**
+ * Update service
+ */
+export async function updateService(id: string, data: any) {
+    const res = await fetch(`/api/services/${id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+    });
+
+    if (!res.ok) {
+        throw new Error('Failed to update service');
+    }
+    return res.json();
+}
+
+/**
+ * Delete service
+ */
+export async function deleteService(id: string) {
+    const res = await fetch(`/api/services/${id}`, {
+        method: 'DELETE',
+    });
+
+    if (!res.ok) {
+        throw new Error('Failed to delete service');
+    }
     return res.json();
 }

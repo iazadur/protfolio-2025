@@ -58,18 +58,39 @@ export async function PUT(request: NextRequest) {
         const db = client.db('portfolio')
 
         const body = await request.json()
+
+        // If _id is provided, update specific contact, otherwise update first one
+        let filter = {}
+        if (body._id) {
+            filter = { _id: body._id }
+        }
+
         const updateData = {
             ...body,
             updatedAt: new Date()
         }
 
+        // Remove _id from update data to avoid conflicts
+        delete updateData._id
+
         const result = await db.collection('contacts').updateOne(
-            {},
+            filter,
             { $set: updateData },
             { upsert: true }
         )
 
-        return NextResponse.json({ message: 'Contact information updated successfully' })
+        if (result.matchedCount === 0 && result.upsertedCount === 0) {
+            return NextResponse.json(
+                { error: 'Failed to update contact information' },
+                { status: 500 }
+            )
+        }
+
+        return NextResponse.json({
+            message: 'Contact information updated successfully',
+            updated: result.modifiedCount > 0,
+            created: result.upsertedCount > 0
+        })
     } catch (error) {
         console.error('Error updating contact:', error)
         return NextResponse.json(

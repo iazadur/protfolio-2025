@@ -102,8 +102,15 @@ export function AboutSection({ profile }: { profile?: any }) {
   }
 
   return (
-    <section id="about" className="py-20 bg-white/50 dark:bg-slate-800/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="about" className="py-20 bg-gradient-to-br from-white/80 via-blue-50/80 to-indigo-100/80 dark:from-slate-800/80 dark:via-slate-700/80 dark:to-slate-800/80 relative overflow-hidden">
+      {/* Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-20 right-20 w-64 h-64 bg-blue-200/30 dark:bg-blue-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse"></div>
+        <div className="absolute bottom-20 left-20 w-64 h-64 bg-purple-200/30 dark:bg-purple-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse animation-delay-2000"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-pink-200/30 dark:bg-pink-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse animation-delay-4000"></div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -111,6 +118,11 @@ export function AboutSection({ profile }: { profile?: any }) {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
+          <motion.div variants={itemVariants} className="mb-6">
+            <Badge variant="outline" className="mb-4 text-sm font-medium bg-gradient-to-r from-blue-500/20 to-purple-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30 dark:border-blue-400/30">
+              👨‍💻 About Me
+            </Badge>
+          </motion.div>
           <motion.h2
             variants={itemVariants}
             className="text-3xl md:text-4xl font-bold mb-4"
@@ -147,54 +159,62 @@ export function AboutSection({ profile }: { profile?: any }) {
 
             <motion.div variants={itemVariants} className="flex flex-wrap gap-2">
               {skills.map((tech: string) => (
-                <Badge key={tech} variant="secondary" className="text-sm">
+                <Badge key={tech} variant="secondary" className="text-sm bg-gradient-to-r from-blue-500/20 to-purple-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30 dark:border-blue-400/30 hover:from-blue-500/30 hover:to-purple-500/30 transition-all duration-300">
                   {tech}
                 </Badge>
               ))}
             </motion.div>
 
-            {/* Social Links */}
+            {/* Enhanced Social Links */}
             {(profile?.github || profile?.linkedin || profile?.twitter || profile?.website) && (
               <motion.div variants={itemVariants} className="flex items-center space-x-4 pt-4">
                 {profile?.github && (
-                  <a
+                  <motion.a
                     href={profile.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 bg-gray-100 dark:bg-slate-700 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors"
+                    className="p-3 bg-gradient-to-r from-gray-100 to-gray-200 dark:from-slate-700 dark:to-slate-600 rounded-xl hover:from-gray-200 hover:to-gray-300 dark:hover:from-slate-600 dark:hover:to-slate-500 transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.95 }}
                   >
                     <Github className="h-5 w-5 text-gray-700 dark:text-gray-300" />
-                  </a>
+                  </motion.a>
                 )}
                 {profile?.linkedin && (
-                  <a
+                  <motion.a
                     href={profile.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 bg-gray-100 dark:bg-slate-700 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors"
+                    className="p-3 bg-gradient-to-r from-blue-100 to-blue-200 dark:from-blue-900/30 dark:to-blue-800/30 rounded-xl hover:from-blue-200 hover:to-blue-300 dark:hover:from-blue-800/40 dark:hover:to-blue-700/40 transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.95 }}
                   >
                     <Linkedin className="h-5 w-5 text-blue-600" />
-                  </a>
+                  </motion.a>
                 )}
                 {profile?.twitter && (
-                  <a
+                  <motion.a
                     href={profile.twitter}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 bg-gray-100 dark:bg-slate-700 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors"
+                    className="p-3 bg-gradient-to-r from-sky-100 to-sky-200 dark:from-sky-900/30 dark:to-sky-800/30 rounded-xl hover:from-sky-200 hover:to-sky-300 dark:hover:from-sky-800/40 dark:hover:to-sky-700/40 transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.95 }}
                   >
-                    <Twitter className="h-5 w-5 text-blue-400" />
-                  </a>
+                    <Twitter className="h-5 w-5 text-sky-500" />
+                  </motion.a>
                 )}
                 {profile?.website && (
-                  <a
+                  <motion.a
                     href={profile.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 bg-gray-100 dark:bg-slate-700 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors"
+                    className="p-3 bg-gradient-to-r from-purple-100 to-purple-200 dark:from-purple-900/30 dark:to-purple-800/30 rounded-xl hover:from-purple-200 hover:to-purple-300 dark:hover:from-purple-800/40 dark:hover:to-purple-700/40 transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.95 }}
                   >
-                    <Globe className="h-5 w-5 text-gray-700 dark:text-gray-300" />
-                  </a>
+                    <Globe className="h-5 w-5 text-purple-600" />
+                  </motion.a>
                 )}
               </motion.div>
             )}
@@ -209,16 +229,16 @@ export function AboutSection({ profile }: { profile?: any }) {
           >
             {stats.map((stat, index) => (
               <motion.div key={index} variants={itemVariants}>
-                <Card className="p-6 text-center hover:shadow-lg transition-shadow duration-300 group">
+                <Card className="p-6 text-center hover:shadow-xl transition-all duration-300 group bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm border border-white/30 dark:border-slate-700/30 hover:bg-white/80 dark:hover:bg-slate-800/80">
                   <CardContent className="p-0">
-                    <div className="flex flex-col items-center space-y-2">
-                      <div className={`p-3 rounded-full bg-gradient-to-r ${stat.color} text-white group-hover:scale-110 transition-transform duration-300`}>
-                        <stat.icon size={24} />
+                    <div className="flex flex-col items-center space-y-3">
+                      <div className={`p-4 rounded-2xl bg-gradient-to-r ${stat.color} text-white group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
+                        <stat.icon size={28} />
                       </div>
-                      <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                      <div className="text-3xl font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                         {stat.value}
                       </div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">
+                      <div className="text-sm text-gray-600 dark:text-gray-400 font-medium">
                         {stat.label}
                       </div>
                     </div>
@@ -229,7 +249,7 @@ export function AboutSection({ profile }: { profile?: any }) {
           </motion.div>
         </div>
 
-        {/* AI Achievements */}
+        {/* Enhanced AI Achievements */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -247,15 +267,15 @@ export function AboutSection({ profile }: { profile?: any }) {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {aiAchievements.map((achievement, index) => (
               <motion.div key={index} variants={itemVariants}>
-                <Card className="h-full hover:shadow-xl transition-all duration-300 group bg-gradient-to-br from-white to-gray-50 dark:from-slate-800 dark:to-slate-700">
+                <Card className="h-full hover:shadow-2xl transition-all duration-300 group bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm border border-white/30 dark:border-slate-700/30 hover:bg-white/80 dark:hover:bg-slate-800/80 overflow-hidden">
                   <CardContent className="p-6 text-center">
-                    <div className={`p-4 rounded-full bg-gradient-to-r ${achievement.color} text-white mx-auto mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                      <achievement.icon size={24} />
+                    <div className={`p-4 rounded-2xl bg-gradient-to-r ${achievement.color} text-white mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
+                      <achievement.icon size={28} />
                     </div>
-                    <h4 className="font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-purple-600 transition-colors">
+                    <h4 className="font-semibold text-gray-900 dark:text-white mb-3 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
                       {achievement.title}
                     </h4>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                       {achievement.description}
                     </p>
                   </CardContent>
@@ -265,7 +285,7 @@ export function AboutSection({ profile }: { profile?: any }) {
           </div>
         </motion.div>
 
-        {/* Education & Background */}
+        {/* Enhanced Education & Background */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -274,14 +294,17 @@ export function AboutSection({ profile }: { profile?: any }) {
           className="mt-16"
         >
           <motion.div variants={itemVariants}>
-            <Card className="p-8 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 border-none">
+            <Card className="p-8 bg-gradient-to-r from-blue-50/80 to-purple-50/80 dark:from-blue-900/30 dark:to-purple-900/30 border border-blue-200/50 dark:border-blue-700/30 backdrop-blur-sm">
               <CardContent className="p-0">
-                <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">
+                <h3 className="text-xl font-bold mb-6 text-gray-900 dark:text-white flex items-center">
+                  <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-500 text-white mr-3">
+                    <Code size={20} />
+                  </div>
                   Education & Background
                 </h3>
                 <div className="space-y-4">
                   {education.map((edu: any, index: number) => (
-                    <div key={index}>
+                    <div key={index} className="p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all duration-300">
                       <h4 className="font-semibold text-gray-900 dark:text-white">
                         {edu.degree}
                       </h4>
@@ -289,7 +312,7 @@ export function AboutSection({ profile }: { profile?: any }) {
                         {edu.institution} {edu.period && `• ${edu.period}`}
                       </p>
                       {edu.details && (
-                        <p className="text-gray-500 dark:text-gray-500 text-sm mt-1">
+                        <p className="text-gray-500 dark:text-gray-500 text-sm mt-1 font-medium">
                           {edu.details}
                         </p>
                       )}
@@ -301,6 +324,26 @@ export function AboutSection({ profile }: { profile?: any }) {
           </motion.div>
         </motion.div>
       </div>
+
+      <style jsx>{`
+        @keyframes pulse {
+          0%, 100% {
+            opacity: 0.6;
+          }
+          50% {
+            opacity: 0.3;
+          }
+        }
+        .animate-pulse {
+          animation: pulse 4s ease-in-out infinite;
+        }
+        .animation-delay-2000 {
+          animation-delay: 2s;
+        }
+        .animation-delay-4000 {
+          animation-delay: 4s;
+        }
+      `}</style>
     </section>
   )
 }

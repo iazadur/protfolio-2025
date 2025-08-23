@@ -90,7 +90,7 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
 
   if (loading) {
     return (
-      <section id="projects" className="py-20 bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800">
+      <section id="projects" className="py-20 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
@@ -113,7 +113,7 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
 
   if (error) {
     return (
-      <section id="projects" className="py-20 bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800">
+      <section id="projects" className="py-20 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
@@ -139,7 +139,7 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
 
   if (projects.length === 0) {
     return (
-      <section id="projects" className="py-20 bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800">
+      <section id="projects" className="py-20 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
@@ -161,8 +161,15 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
   }
 
   return (
-    <section id="projects" className="py-20 bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="projects" className="py-20 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 relative overflow-hidden">
+      {/* Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-20 right-20 w-64 h-64 bg-blue-200/30 dark:bg-blue-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse"></div>
+        <div className="absolute bottom-20 left-20 w-64 h-64 bg-purple-200/30 dark:bg-purple-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse animation-delay-2000"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-pink-200/30 dark:bg-pink-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-pulse animation-delay-4000"></div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -170,6 +177,11 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
           viewport={{ once: true }}
           className="text-center mb-16"
         >
+          <motion.div variants={itemVariants} className="mb-6">
+            <Badge variant="outline" className="mb-4 text-sm font-medium bg-gradient-to-r from-blue-500/20 to-purple-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30 dark:border-blue-400/30">
+              🚀 Project Showcase
+            </Badge>
+          </motion.div>
           <motion.h2
             variants={itemVariants}
             className="text-3xl md:text-4xl font-bold mb-4"
@@ -197,18 +209,18 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
 
             return (
               <motion.div key={project._id || index} variants={itemVariants}>
-                <Card className="h-full hover:shadow-2xl transition-all duration-300 group overflow-hidden">
+                <Card className="h-full hover:shadow-2xl transition-all duration-300 group overflow-hidden bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm border border-white/30 dark:border-slate-700/30 hover:bg-white/80 dark:hover:bg-slate-800/80">
                   <CardHeader className="pb-4">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center space-x-3">
-                        <div className={`p-3 rounded-xl bg-gradient-to-r ${categoryColor} text-white`}>
-                          <IconComponent size={24} />
+                        <div className={`p-4 rounded-2xl bg-gradient-to-r ${categoryColor} text-white group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
+                          <IconComponent size={28} />
                         </div>
                         <div>
-                          <CardTitle className="text-xl group-hover:text-blue-600 transition-colors">
+                          <CardTitle className="text-xl group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                             {project.title}
                           </CardTitle>
-                          <Badge variant="secondary" className="mt-1">
+                          <Badge variant="secondary" className="mt-2 bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-700 dark:text-purple-300 border-purple-500/30 dark:border-purple-400/30">
                             {project.category}
                           </Badge>
                         </div>
@@ -222,11 +234,14 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
                   <CardContent className="space-y-6">
                     {project.features && project.features.length > 0 && (
                       <div>
-                        <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Key Features</h4>
+                        <h4 className="font-semibold text-gray-900 dark:text-white mb-3 flex items-center">
+                          <Eye size={18} className="mr-2 text-blue-500" />
+                          Key Features
+                        </h4>
                         <ul className="space-y-2">
                           {project.features.map((feature: string, featureIndex: number) => (
                             <li key={featureIndex} className="text-sm text-gray-600 dark:text-gray-400 flex items-start">
-                              <span className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                              <span className="w-2 h-2 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
                               {feature}
                             </li>
                           ))}
@@ -239,7 +254,7 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
                         <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Project Highlights</h4>
                         <div className="flex flex-wrap gap-2 mb-4">
                           {project.highlights.map((highlight: string) => (
-                            <Badge key={highlight} variant="outline" className={`text-xs bg-gradient-to-r ${categoryColor} text-white border-none`}>
+                            <Badge key={highlight} variant="outline" className={`text-xs bg-gradient-to-r ${categoryColor} text-white border-none shadow-md`}>
                               {highlight}
                             </Badge>
                           ))}
@@ -252,7 +267,7 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
                         <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Technologies Used</h4>
                         <div className="flex flex-wrap gap-2 mb-6">
                           {project.technologies.map((tech: string) => (
-                            <Badge key={tech} variant="secondary" className="text-xs">
+                            <Badge key={tech} variant="secondary" className="text-xs bg-gradient-to-r from-blue-500/20 to-purple-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30 dark:border-blue-400/30 hover:from-blue-500/30 hover:to-purple-500/30 transition-all duration-300">
                               {tech}
                             </Badge>
                           ))}
@@ -262,7 +277,7 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
 
                     <div className="flex space-x-3 pt-4 border-t border-gray-200 dark:border-gray-700">
                       {project.liveUrl && (
-                        <Button size="sm" className="flex-1" asChild>
+                        <Button size="sm" className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105" asChild>
                           <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
                             <ExternalLink size={16} className="mr-2" />
                             Live Demo
@@ -270,14 +285,14 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
                         </Button>
                       )}
                       {project.githubUrl ? (
-                        <Button variant="outline" size="sm" className="flex-1" asChild>
+                        <Button variant="outline" size="sm" className="flex-1 border-2 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300 transform hover:scale-105 hover:border-blue-500 dark:hover:border-blue-400" asChild>
                           <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
                             <Github size={16} className="mr-2" />
                             View Code
                           </a>
                         </Button>
                       ) : (
-                        <Button variant="outline" size="sm" className="flex-1" disabled>
+                        <Button variant="outline" size="sm" className="flex-1 border-2 border-gray-300 dark:border-gray-600" disabled>
                           <Github size={16} className="mr-2" />
                           Code Private
                         </Button>
@@ -290,31 +305,72 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
           })}
         </motion.div>
 
+        {/* Enhanced Projects Summary */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="mt-16 text-center"
+          className="mt-16"
         >
           <motion.div variants={itemVariants}>
-            <Card className="p-8 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 border-none">
+            <Card className="p-8 bg-gradient-to-r from-blue-50/80 to-purple-50/80 dark:from-blue-900/30 dark:to-purple-900/30 border border-blue-200/50 dark:border-blue-700/30 backdrop-blur-sm">
               <CardContent className="p-0">
-                <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">
+                <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white text-center">
                   More Projects Available
                 </h3>
-                <p className="text-gray-600 dark:text-gray-400 mb-6">
+                <p className="text-gray-600 dark:text-gray-400 mb-6 text-center">
                   These are just a few highlights from my portfolio. I have completed {projects.length}+ projects across various domains including web applications, mobile apps, and AI-powered solutions.
                 </p>
-                <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white">
-                  <Github className="mr-2 h-5 w-5" />
-                  View All Projects on GitHub
-                </Button>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                  <div className="text-center p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30">
+                    <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{projects.length}+</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Projects</div>
+                  </div>
+                  <div className="text-center p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30">
+                    <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">5+</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Domains</div>
+                  </div>
+                  <div className="text-center p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30">
+                    <div className="text-2xl font-bold text-green-600 dark:text-green-400">95%</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Success Rate</div>
+                  </div>
+                  <div className="text-center p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-white/30 dark:border-slate-700/30">
+                    <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">4+</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Years</div>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                    <Github className="mr-2 h-5 w-5" />
+                    View All Projects on GitHub
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </motion.div>
         </motion.div>
       </div>
+
+      <style jsx>{`
+        @keyframes pulse {
+          0%, 100% {
+            opacity: 0.6;
+          }
+          50% {
+            opacity: 0.3;
+          }
+        }
+        .animate-pulse {
+          animation: pulse 4s ease-in-out infinite;
+        }
+        .animation-delay-2000 {
+          animation-delay: 2s;
+        }
+        .animation-delay-4000 {
+          animation-delay: 4s;
+        }
+      `}</style>
     </section>
   )
 }
