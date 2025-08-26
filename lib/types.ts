@@ -20,12 +20,38 @@ export interface Project {
     _id?: string
     title: string
     description: string
+    category: string
     technologies: string[]
-    status: 'active' | 'completed' | 'archived'
+    features?: string[]
+    highlights?: string[]
+    status: 'active' | 'completed' | 'archived' | 'in-progress'
     imageUrl?: string
     liveUrl?: string
     githubUrl?: string
     featured: boolean
+    complexity: 'basic' | 'standard' | 'premium'
+    color?: string
+    startDate?: Date
+    endDate?: Date
+    client?: string
+    budget?: number
+    teamSize?: number
+    achievements?: string[]
+    challenges?: string[]
+    solutions?: string[]
+    testimonials?: {
+        name: string
+        role: string
+        company: string
+        text: string
+        rating: number
+    }[]
+    metrics?: {
+        performance?: string
+        users?: string
+        accuracy?: string
+        satisfaction?: string
+    }
     createdAt: Date
     updatedAt: Date
 }

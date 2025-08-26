@@ -74,7 +74,18 @@ export async function getProjects() {
             console.warn('Projects API returned non-OK status:', res.status)
             return []
         }
-        return res.json();
+        const result = await res.json();
+
+        // Handle the new API response structure
+        if (result.success && result.data && Array.isArray(result.data)) {
+            return result.data
+        } else if (Array.isArray(result)) {
+            // Fallback for old API format
+            return result
+        } else {
+            console.warn('Unexpected projects API response format:', result)
+            return []
+        }
     } catch (error) {
         console.error('Error fetching projects:', error)
         return []
@@ -104,7 +115,18 @@ export async function getExperiences() {
             console.warn('Experiences API returned non-OK status:', res.status)
             return []
         }
-        return res.json();
+        const result = await res.json();
+
+        // Handle the new API response structure
+        if (result.success && result.data && Array.isArray(result.data)) {
+            return result.data
+        } else if (Array.isArray(result)) {
+            // Fallback for old API format
+            return result
+        } else {
+            console.warn('Unexpected experiences API response format:', result)
+            return []
+        }
     } catch (error) {
         console.error('Error fetching experiences:', error)
         return []
@@ -122,7 +144,18 @@ export async function getSkills() {
             console.warn('Skills API returned non-OK status:', res.status)
             return []
         }
-        return res.json();
+        const result = await res.json();
+
+        // Handle the new API response structure
+        if (result.success && result.data && Array.isArray(result.data)) {
+            return result.data
+        } else if (Array.isArray(result)) {
+            // Fallback for old API format
+            return result
+        } else {
+            console.warn('Unexpected skills API response format:', result)
+            return []
+        }
     } catch (error) {
         console.error('Error fetching skills:', error)
         return []
@@ -140,7 +173,18 @@ export async function getServices() {
             console.warn('Services API returned non-OK status:', res.status)
             return []
         }
-        return res.json();
+        const result = await res.json();
+
+        // Handle the new API response structure
+        if (result.success && result.data && Array.isArray(result.data)) {
+            return result.data
+        } else if (Array.isArray(result)) {
+            // Fallback for old API format
+            return result
+        } else {
+            console.warn('Unexpected services API response format:', result)
+            return []
+        }
     } catch (error) {
         console.error('Error fetching services:', error)
         return []

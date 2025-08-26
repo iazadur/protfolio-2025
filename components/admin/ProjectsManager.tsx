@@ -2,117 +2,203 @@
 
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { Modal } from '@/components/admin/Modal'
-import { useSession } from 'next-auth/react'
-import { Plus, Edit, Trash2, Eye, ExternalLink, Github, Calendar, Code } from 'lucide-react'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import {
+    Plus,
+    Edit,
+    Trash2,
+    Eye,
+    Search,
+    Filter,
+    SortAsc,
+    SortDesc,
+    ExternalLink,
+    Github,
+    Star,
+    Calendar,
+    Users,
+    DollarSign
+} from 'lucide-react'
+import { Project } from '@/lib/types'
 
-interface Project {
-    _id?: string
-    title: string
-    description: string
-    shortDescription?: string
-    image?: string
-    technologies: string[]
-    features: string[]
-    highlights: string[]
-    githubUrl?: string
-    liveUrl?: string
-    status: 'active' | 'completed' | 'archived'
-    featured: boolean
-    category: string
-    color?: string
-    createdAt?: Date
-    updatedAt?: Date
+interface ProjectsResponse {
+    success: boolean
+    data: Project[]
+    pagination: {
+        currentPage: number
+        totalPages: number
+        totalCount: number
+        hasNextPage: boolean
+        hasPrevPage: boolean
+        limit: number
+    }
 }
 
-export default function ProjectsManager() {
+export function ProjectsManager() {
     const [projects, setProjects] = useState<Project[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
-    const [isModalOpen, setIsModalOpen] = useState(false)
-    const [editingProject, setEditingProject] = useState<Project | null>(null)
-    const [formData, setFormData] = useState<Project>({
+    const [searchTerm, setSearchTerm] = useState('')
+    const [selectedCategory, setSelectedCategory] = useState('all')
+    const [selectedStatus, setSelectedStatus] = useState('all')
+    const [sortBy, setSortBy] = useState('createdAt')
+    const [sortOrder, setSortOrder] = useState('desc')
+    const [currentPage, setCurrentPage] = useState(1)
+    const [totalPages, setTotalPages] = useState(1)
+    const [totalCount, setTotalCount] = useState(0)
+
+    // Modal states
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+    const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+
+    // Form states
+    const [formData, setFormData] = useState({
         title: '',
         description: '',
-        shortDescription: '',
-        image: '',
-        technologies: [],
-        features: [],
-        highlights: [],
-        githubUrl: '',
-        liveUrl: '',
+        category: '',
+        technologies: '',
+        features: '',
+        highlights: '',
         status: 'active',
         featured: false,
-        category: '',
-        color: 'from-blue-500 to-purple-500'
+        complexity: 'standard',
+        color: 'from-blue-500 to-purple-500',
+        liveUrl: '',
+        githubUrl: '',
+        client: '',
+        budget: '',
+        teamSize: ''
     })
-    const { data: session } = useSession()
+
+    // Categories for filtering
+    const categories = [
+        'AI/ML Projects',
+        'Enterprise Applications',
+        'E-commerce Solutions',
+        'Real-time Systems',
+        'Web Applications',
+        'Mobile Apps'
+    ]
+
+    // Statuses for filtering
+    const statuses = ['active', 'completed', 'archived', 'in-progress']
 
     // Fetch projects from API
-    useEffect(() => {
-        fetchProjects()
-    }, [])
-
     const fetchProjects = async () => {
         try {
             setLoading(true)
-            const response = await fetch('/api/projects')
+            const params = new URLSearchParams({
+                page: currentPage.toString(),
+                limit: '10',
+                sortBy,
+                sortOrder,
+                ...(selectedCategory !== 'all' && { category: selectedCategory }),
+                ...(selectedStatus !== 'all' && { status: selectedStatus })
+            })
+
+            const response = await fetch(`/api/projects?${params}`)
             if (!response.ok) {
                 throw new Error('Failed to fetch projects')
             }
-            const data = await response.json()
-            setProjects(data)
-            setError(null)
+
+            const data: ProjectsResponse = await response.json()
+            if (data.success) {
+                setProjects(data.data)
+                setTotalPages(data.pagination.totalPages)
+                setTotalCount(data.pagination.totalCount)
+            } else {
+                throw new Error(data.error || 'Failed to fetch projects')
+            }
         } catch (err) {
-            console.error('Error fetching projects:', err)
             setError(err instanceof Error ? err.message : 'Failed to fetch projects')
         } finally {
             setLoading(false)
         }
     }
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-
+    // Create new project
+    const createProject = async () => {
         try {
-            const response = await fetch('/api/admin', {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    type: 'project',
-                    action: editingProject ? 'update' : 'create',
-                    data: editingProject
-                        ? { ...formData, _id: editingProject._id }
-                        : formData
-                })
+            const projectData = {
+                ...formData,
+                technologies: formData.technologies.split(',').map(tech => tech.trim()),
+                features: formData.features.split(',').map(feature => feature.trim()),
+                highlights: formData.highlights.split(',').map(highlight => highlight.trim()),
+                budget: formData.budget ? parseInt(formData.budget) : undefined,
+                teamSize: formData.teamSize ? parseInt(formData.teamSize) : undefined
+            }
+
+            const response = await fetch('/api/projects', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(projectData)
             })
 
             if (!response.ok) {
-                throw new Error('Failed to save project')
+                throw new Error('Failed to create project')
             }
 
-            // Refresh data and close modal
-            await fetchProjects()
-            handleCloseModal()
+            const result = await response.json()
+            if (result.success) {
+                setIsCreateModalOpen(false)
+                resetForm()
+                fetchProjects()
+            }
         } catch (err) {
-            console.error('Error saving project:', err)
-            setError(err instanceof Error ? err.message : 'Failed to save project')
+            setError(err instanceof Error ? err.message : 'Failed to create project')
         }
     }
 
-    const handleDelete = async (id: string) => {
-        if (!confirm('Are you sure you want to delete this project?')) return
+    // Update project
+    const updateProject = async () => {
+        if (!selectedProject?._id) return
 
         try {
-            const response = await fetch(`/api/admin?type=project&id=${id}`, {
+            const projectData = {
+                ...formData,
+                technologies: formData.technologies.split(',').map(tech => tech.trim()),
+                features: formData.features.split(',').map(feature => feature.trim()),
+                highlights: formData.highlights.split(',').map(highlight => highlight.trim()),
+                budget: formData.budget ? parseInt(formData.budget) : undefined,
+                teamSize: formData.teamSize ? parseInt(formData.teamSize) : undefined
+            }
+
+            const response = await fetch(`/api/projects/${selectedProject._id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(projectData)
+            })
+
+            if (!response.ok) {
+                throw new Error('Failed to update project')
+            }
+
+            const result = await response.json()
+            if (result.success) {
+                setIsEditModalOpen(false)
+                resetForm()
+                fetchProjects()
+            }
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to update project')
+        }
+    }
+
+    // Delete project
+    const deleteProject = async () => {
+        if (!selectedProject?._id) return
+
+        try {
+            const response = await fetch(`/api/projects/${selectedProject._id}`, {
                 method: 'DELETE'
             })
 
@@ -120,296 +206,327 @@ export default function ProjectsManager() {
                 throw new Error('Failed to delete project')
             }
 
-            await fetchProjects()
+            const result = await response.json()
+            if (result.success) {
+                setIsDeleteModalOpen(false)
+                setSelectedProject(null)
+                fetchProjects()
+            }
         } catch (err) {
-            console.error('Error deleting project:', err)
             setError(err instanceof Error ? err.message : 'Failed to delete project')
         }
     }
 
+    // Reset form
+    const resetForm = () => {
+        setFormData({
+            title: '',
+            description: '',
+            category: '',
+            technologies: '',
+            features: '',
+            highlights: '',
+            status: 'active',
+            featured: false,
+            complexity: 'standard',
+            color: 'from-blue-500 to-purple-500',
+            liveUrl: '',
+            githubUrl: '',
+            client: '',
+            budget: '',
+            teamSize: ''
+        })
+    }
+
+    // Edit project
     const handleEdit = (project: Project) => {
-        setEditingProject(project)
-        setFormData(project)
-        setIsModalOpen(true)
-    }
-
-    const handleAdd = () => {
-        setEditingProject(null)
+        setSelectedProject(project)
         setFormData({
-            title: '',
-            description: '',
-            shortDescription: '',
-            image: '',
-            technologies: [],
-            features: [],
-            highlights: [],
-            githubUrl: '',
-            liveUrl: '',
-            status: 'active',
-            featured: false,
-            category: '',
-            color: 'from-blue-500 to-purple-500'
+            title: project.title,
+            description: project.description,
+            category: project.category,
+            technologies: project.technologies.join(', '),
+            features: project.features?.join(', ') || '',
+            highlights: project.highlights?.join(', ') || '',
+            status: project.status,
+            featured: project.featured,
+            complexity: project.complexity,
+            color: project.color || 'from-blue-500 to-purple-500',
+            liveUrl: project.liveUrl || '',
+            githubUrl: project.githubUrl || '',
+            client: project.client || '',
+            budget: project.budget?.toString() || '',
+            teamSize: project.teamSize?.toString() || ''
         })
-        setIsModalOpen(true)
+        setIsEditModalOpen(true)
     }
 
-    const handleCloseModal = () => {
-        setIsModalOpen(false)
-        setEditingProject(null)
-        setFormData({
-            title: '',
-            description: '',
-            shortDescription: '',
-            image: '',
-            technologies: [],
-            features: [],
-            highlights: [],
-            githubUrl: '',
-            liveUrl: '',
-            status: 'active',
-            featured: false,
-            category: '',
-            color: 'from-blue-500 to-purple-500'
-        })
+    // Delete project confirmation
+    const handleDelete = (project: Project) => {
+        setSelectedProject(project)
+        setIsDeleteModalOpen(true)
     }
 
-    const handleInputChange = (field: keyof Project, value: any) => {
-        setFormData(prev => ({ ...prev, [field]: value }))
-    }
+    // Filter and search
+    const filteredProjects = projects.filter(project => {
+        const matchesSearch = project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            project.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            project.technologies.some(tech => tech.toLowerCase().includes(searchTerm.toLowerCase()))
 
-    const handleTechnologyChange = (index: number, value: string) => {
-        const newTechnologies = [...formData.technologies]
-        newTechnologies[index] = value
-        setFormData(prev => ({ ...prev, technologies: newTechnologies }))
-    }
+        const matchesCategory = selectedCategory === 'all' || project.category === selectedCategory
+        const matchesStatus = selectedStatus === 'all' || project.status === selectedStatus
 
-    const addTechnology = () => {
-        setFormData(prev => ({ ...prev, technologies: [...prev.technologies, ''] }))
-    }
+        return matchesSearch && matchesCategory && matchesStatus
+    })
 
-    const removeTechnology = (index: number) => {
-        setFormData(prev => ({
-            ...prev,
-            technologies: prev.technologies.filter((_, i) => i !== index)
-        }))
-    }
-
-    const handleFeatureChange = (index: number, value: string) => {
-        const newFeatures = [...formData.features]
-        newFeatures[index] = value
-        setFormData(prev => ({ ...prev, features: newFeatures }))
-    }
-
-    const addFeature = () => {
-        setFormData(prev => ({ ...prev, features: [...prev.features, ''] }))
-    }
-
-    const removeFeature = (index: number) => {
-        setFormData(prev => ({
-            ...prev,
-            features: prev.features.filter((_, i) => i !== index)
-        }))
-    }
-
-    const handleHighlightChange = (index: number, value: string) => {
-        const newHighlights = [...formData.highlights]
-        newHighlights[index] = value
-        setFormData(prev => ({ ...prev, highlights: newHighlights }))
-    }
-
-    const addHighlight = () => {
-        setFormData(prev => ({ ...prev, highlights: [...prev.highlights, ''] }))
-    }
-
-    const removeHighlight = (index: number) => {
-        setFormData(prev => ({
-            ...prev,
-            highlights: prev.highlights.filter((_, i) => i !== index)
-        }))
-    }
-
-    if (!session) {
-        return (
-            <div className="text-center py-12">
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-4">
-                    Access Denied
-                </h2>
-                <p className="text-gray-600 dark:text-slate-400">
-                    Please log in to access this page.
-                </p>
-            </div>
-        )
-    }
+    // Fetch projects on component mount and when filters change
+    useEffect(() => {
+        fetchProjects()
+    }, [currentPage, selectedCategory, selectedStatus, sortBy, sortOrder])
 
     if (loading) {
         return (
             <div className="flex items-center justify-center h-64">
-                <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                    <p className="text-gray-600 dark:text-slate-400">Loading projects...</p>
-                </div>
-            </div>
-        )
-    }
-
-    if (error) {
-        return (
-            <div className="text-center py-12">
-                <div className="text-red-500 mb-4">
-                    <p className="text-lg font-semibold">Error loading projects</p>
-                    <p className="text-sm">{error}</p>
-                </div>
-                <Button onClick={fetchProjects} variant="outline">
-                    Retry
-                </Button>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
             </div>
         )
     }
 
     return (
         <div className="space-y-6">
-            {/* Header with Add Button */}
-            <div className="flex justify-between items-center">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
-                        {projects.length} Project{projects.length !== 1 ? 's' : ''}
-                    </h2>
-                    <p className="text-gray-600 dark:text-slate-400">
-                        Showcase your work and highlight your achievements
-                    </p>
+                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Projects Management</h2>
+                    <p className="text-gray-600 dark:text-gray-400">Manage your portfolio projects</p>
                 </div>
-                <Button onClick={handleAdd} className="bg-blue-600 hover:bg-blue-700">
-                    <Plus className="mr-2 h-4 w-4" />
+                <Button onClick={() => setIsCreateModalOpen(true)} className="bg-blue-600 hover:bg-blue-700">
+                    <Plus className="w-4 h-4 mr-2" />
                     Add Project
                 </Button>
             </div>
 
+            {/* Stats */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <Card>
+                    <CardContent className="p-4">
+                        <div className="flex items-center space-x-2">
+                            <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
+                                <Calendar className="w-4 h-4 text-blue-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">Total Projects</p>
+                                <p className="text-2xl font-bold text-gray-900 dark:text-white">{totalCount}</p>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardContent className="p-4">
+                        <div className="flex items-center space-x-2">
+                            <div className="p-2 bg-green-100 dark:bg-green-900 rounded-lg">
+                                <Star className="w-4 h-4 text-green-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">Featured</p>
+                                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                    {projects.filter(p => p.featured).length}
+                                </p>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardContent className="p-4">
+                        <div className="flex items-center space-x-2">
+                            <div className="p-2 bg-purple-100 dark:bg-purple-900 rounded-lg">
+                                <Users className="w-4 h-4 text-purple-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">Active</p>
+                                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                    {projects.filter(p => p.status === 'active').length}
+                                </p>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardContent className="p-4">
+                        <div className="flex items-center space-x-2">
+                            <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded-lg">
+                                <DollarSign className="w-4 h-4 text-orange-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">Total Budget</p>
+                                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                    ${projects.reduce((sum, p) => sum + (p.budget || 0), 0).toLocaleString()}
+                                </p>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            {/* Filters and Search */}
+            <Card>
+                <CardContent className="p-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                        <div>
+                            <Label htmlFor="search">Search</Label>
+                            <div className="relative">
+                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                <Input
+                                    id="search"
+                                    placeholder="Search projects..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    className="pl-10"
+                                />
+                            </div>
+                        </div>
+                        <div>
+                            <Label htmlFor="category">Category</Label>
+                            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select category" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">All Categories</SelectItem>
+                                    {categories.map(category => (
+                                        <SelectItem key={category} value={category}>{category}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div>
+                            <Label htmlFor="status">Status</Label>
+                            <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select status" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">All Statuses</SelectItem>
+                                    {statuses.map(status => (
+                                        <SelectItem key={status} value={status}>{status}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div>
+                            <Label htmlFor="sortBy">Sort By</Label>
+                            <Select value={sortBy} onValueChange={setSortBy}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Sort by" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="createdAt">Created Date</SelectItem>
+                                    <SelectItem value="title">Title</SelectItem>
+                                    <SelectItem value="status">Status</SelectItem>
+                                    <SelectItem value="category">Category</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div>
+                            <Label htmlFor="sortOrder">Order</Label>
+                            <Select value={sortOrder} onValueChange={setSortOrder}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Sort order" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="desc">Descending</SelectItem>
+                                    <SelectItem value="asc">Ascending</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+
             {/* Projects Grid */}
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {projects.map((project) => (
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                {filteredProjects.map((project) => (
                     <motion.div
                         key={project._id}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.3 }}
                     >
-                        <Card className="hover:shadow-lg transition-shadow overflow-hidden">
-                            {project.image && (
-                                <div className="aspect-video bg-gray-200 dark:bg-slate-700 overflow-hidden">
-                                    <img
-                                        src={project.image}
-                                        alt={project.title}
-                                        className="w-full h-full object-cover"
-                                    />
-                                </div>
-                            )}
-                            <CardContent className="p-6">
-                                <div className="flex justify-between items-start mb-3">
+                        <Card className="h-full hover:shadow-lg transition-shadow">
+                            <CardHeader className="pb-3">
+                                <div className="flex items-start justify-between">
                                     <div className="flex-1">
-                                        <div className="flex items-center space-x-2 mb-2">
-                                            <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100">
-                                                {project.title}
-                                            </h3>
+                                        <CardTitle className="text-lg line-clamp-2">{project.title}</CardTitle>
+                                        <div className="flex items-center space-x-2 mt-2">
+                                            <Badge variant="outline" className="text-xs">
+                                                {project.category}
+                                            </Badge>
+                                            <Badge
+                                                variant={project.status === 'completed' ? 'default' : 'secondary'}
+                                                className="text-xs"
+                                            >
+                                                {project.status}
+                                            </Badge>
                                             {project.featured && (
-                                                <Badge variant="default" className="text-xs">
+                                                <Badge className="bg-yellow-500 text-white text-xs">
+                                                    <Star className="w-3 h-3 mr-1" />
                                                     Featured
                                                 </Badge>
                                             )}
                                         </div>
-                                        <Badge variant="outline" className="mb-2">
-                                            {project.status.charAt(0).toUpperCase() + project.status.slice(1)}
-                                        </Badge>
-                                        <p className="text-sm text-gray-600 dark:text-slate-400 mb-3">
-                                            {project.shortDescription}
-                                        </p>
-                                        {project.technologies && project.technologies.length > 0 && (
-                                            <div className="flex flex-wrap gap-1 mb-3">
-                                                {project.technologies.map((tech, index) => (
-                                                    <Badge key={index} variant="secondary" className="text-xs">
-                                                        {tech}
-                                                    </Badge>
-                                                ))}
-                                            </div>
-                                        )}
-                                        {project.features && project.features.length > 0 && (
-                                            <div className="mb-3">
-                                                <h4 className="text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Features:</h4>
-                                                <div className="space-y-1">
-                                                    {project.features.slice(0, 2).map((feature, index) => (
-                                                        <p key={index} className="text-xs text-gray-600 dark:text-slate-400 flex items-start">
-                                                            <span className="w-1 h-1 bg-blue-500 rounded-full mt-1.5 mr-2 flex-shrink-0"></span>
-                                                            {feature}
-                                                        </p>
-                                                    ))}
-                                                    {project.features.length > 2 && (
-                                                        <p className="text-xs text-gray-500 dark:text-slate-500">
-                                                            +{project.features.length - 2} more features
-                                                        </p>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        )}
-                                        {project.highlights && project.highlights.length > 0 && (
-                                            <div className="mb-3">
-                                                <h4 className="text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Highlights:</h4>
-                                                <div className="flex flex-wrap gap-1">
-                                                    {project.highlights.slice(0, 3).map((highlight, index) => (
-                                                        <Badge key={index} variant="outline" className="text-xs">
-                                                            {highlight}
-                                                        </Badge>
-                                                    ))}
-                                                    {project.highlights.length > 3 && (
-                                                        <Badge variant="outline" className="text-xs">
-                                                            +{project.highlights.length - 3}
-                                                        </Badge>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        )}
-                                        <div className="flex items-center space-x-2 text-xs text-gray-500 dark:text-slate-400">
-                                            <Calendar className="h-3 w-3" />
-                                            <span>
-                                                {project.createdAt
-                                                    ? new Date(project.createdAt).toLocaleDateString()
-                                                    : 'Recently'
-                                                }
-                                            </span>
-                                        </div>
                                     </div>
                                 </div>
+                            </CardHeader>
+                            <CardContent className="space-y-3">
+                                <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-3">
+                                    {project.description}
+                                </p>
 
-                                <div className="flex justify-between items-center">
-                                    <div className="flex space-x-2">
-                                        {project.githubUrl && (
-                                            <Button variant="outline" size="sm" asChild>
-                                                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-                                                    <Github className="h-4 w-4" />
+                                <div className="flex flex-wrap gap-1">
+                                    {project.technologies.slice(0, 3).map((tech, index) => (
+                                        <Badge key={index} variant="secondary" className="text-xs">
+                                            {tech}
+                                        </Badge>
+                                    ))}
+                                    {project.technologies.length > 3 && (
+                                        <Badge variant="outline" className="text-xs">
+                                            +{project.technologies.length - 3} more
+                                        </Badge>
+                                    )}
+                                </div>
+
+                                <div className="flex items-center justify-between pt-2">
+                                    <div className="flex items-center space-x-2">
+                                        {project.liveUrl && (
+                                            <Button size="sm" variant="outline" asChild>
+                                                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                                                    <ExternalLink className="w-3 h-3" />
                                                 </a>
                                             </Button>
                                         )}
-                                        {project.liveUrl && (
-                                            <Button variant="outline" size="sm" asChild>
-                                                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                                                    <ExternalLink className="h-4 w-4" />
+                                        {project.githubUrl && (
+                                            <Button size="sm" variant="outline" asChild>
+                                                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                                                    <Github className="w-3 h-3" />
                                                 </a>
                                             </Button>
                                         )}
                                     </div>
-                                    <div className="flex space-x-2">
+                                    <div className="flex items-center space-x-1">
                                         <Button
-                                            variant="outline"
                                             size="sm"
+                                            variant="outline"
                                             onClick={() => handleEdit(project)}
                                         >
-                                            <Edit className="h-4 w-4" />
+                                            <Edit className="w-3 h-3" />
                                         </Button>
                                         <Button
-                                            variant="outline"
                                             size="sm"
-                                            onClick={() => handleDelete(project._id!)}
+                                            variant="outline"
+                                            onClick={() => handleDelete(project)}
                                             className="text-red-600 hover:text-red-700"
                                         >
-                                            <Trash2 className="h-4 w-4" />
+                                            <Trash2 className="w-3 h-3" />
                                         </Button>
                                     </div>
                                 </div>
@@ -419,243 +536,286 @@ export default function ProjectsManager() {
                 ))}
             </div>
 
-            {/* Add/Edit Modal */}
-            <Modal
-                isOpen={isModalOpen}
-                onClose={handleCloseModal}
-                title={editingProject ? 'Edit Project' : 'Add New Project'}
-            >
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <Label htmlFor="title">Project Title *</Label>
-                        <Input
-                            id="title"
-                            value={formData.title}
-                            onChange={(e) => handleInputChange('title', e.target.value)}
-                            placeholder="e.g., AI Chat Application"
-                            required
-                        />
-                    </div>
+            {/* Pagination */}
+            {totalPages > 1 && (
+                <div className="flex items-center justify-center space-x-2">
+                    <Button
+                        variant="outline"
+                        onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                        disabled={currentPage === 1}
+                    >
+                        Previous
+                    </Button>
+                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                        Page {currentPage} of {totalPages}
+                    </span>
+                    <Button
+                        variant="outline"
+                        onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                        disabled={currentPage === totalPages}
+                    >
+                        Next
+                    </Button>
+                </div>
+            )}
 
-                    <div>
-                        <Label htmlFor="shortDescription">Short Description *</Label>
-                        <Input
-                            id="shortDescription"
-                            value={formData.shortDescription}
-                            onChange={(e) => handleInputChange('shortDescription', e.target.value)}
-                            placeholder="Brief description for project cards"
-                            required
-                        />
-                    </div>
+            {/* Create Project Modal */}
+            <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>Create New Project</DialogTitle>
+                    </DialogHeader>
+                    <ProjectForm
+                        formData={formData}
+                        setFormData={setFormData}
+                        onSubmit={createProject}
+                        onCancel={() => setIsCreateModalOpen(false)}
+                        submitText="Create Project"
+                    />
+                </DialogContent>
+            </Dialog>
 
-                    <div>
-                        <Label htmlFor="description">Full Description *</Label>
-                        <Textarea
-                            id="description"
-                            value={formData.description}
-                            onChange={(e) => handleInputChange('description', e.target.value)}
-                            placeholder="Detailed description of the project..."
-                            rows={4}
-                            required
-                        />
-                    </div>
+            {/* Edit Project Modal */}
+            <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>Edit Project</DialogTitle>
+                    </DialogHeader>
+                    <ProjectForm
+                        formData={formData}
+                        setFormData={setFormData}
+                        onSubmit={updateProject}
+                        onCancel={() => setIsEditModalOpen(false)}
+                        submitText="Update Project"
+                    />
+                </DialogContent>
+            </Dialog>
 
-                    <div>
-                        <Label htmlFor="image">Image URL</Label>
-                        <Input
-                            id="image"
-                            value={formData.image}
-                            onChange={(e) => handleInputChange('image', e.target.value)}
-                            placeholder="https://example.com/image.jpg"
-                        />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <Label htmlFor="githubUrl">GitHub URL</Label>
-                            <Input
-                                id="githubUrl"
-                                value={formData.githubUrl}
-                                onChange={(e) => handleInputChange('githubUrl', e.target.value)}
-                                placeholder="https://github.com/username/repo"
-                            />
-                        </div>
-                        <div>
-                            <Label htmlFor="liveUrl">Live Demo URL</Label>
-                            <Input
-                                id="liveUrl"
-                                value={formData.liveUrl}
-                                onChange={(e) => handleInputChange('liveUrl', e.target.value)}
-                                placeholder="https://demo.example.com"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <Label htmlFor="status">Status</Label>
-                            <select
-                                id="status"
-                                value={formData.status}
-                                onChange={(e) => handleInputChange('status', e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
-                            >
-                                <option value="active">Active</option>
-                                <option value="completed">Completed</option>
-                                <option value="archived">Archived</option>
-                            </select>
-                        </div>
-                        <div>
-                            <Label htmlFor="category">Category</Label>
-                            <Input
-                                id="category"
-                                value={formData.category}
-                                onChange={(e) => handleInputChange('category', e.target.value)}
-                                placeholder="e.g., Web App, Mobile App, API"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="flex items-center space-x-2">
-                        <input
-                            type="checkbox"
-                            id="featured"
-                            checked={formData.featured}
-                            onChange={(e) => handleInputChange('featured', e.target.checked)}
-                            className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                        />
-                        <Label htmlFor="featured">Featured Project</Label>
-                    </div>
-
-                    <div>
-                        <Label>Technologies & Tools</Label>
-                        <div className="space-y-2">
-                            {formData.technologies.map((tech, index) => (
-                                <div key={index} className="flex space-x-2">
-                                    <Input
-                                        value={tech}
-                                        onChange={(e) => handleTechnologyChange(index, e.target.value)}
-                                        placeholder="e.g., React, Node.js, MongoDB"
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => removeTechnology(index)}
-                                        className="text-red-600 hover:text-red-700"
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                            ))}
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={addTechnology}
-                                className="w-full"
-                            >
-                                <Plus className="mr-2 h-4 w-4" />
-                                Add Technology
+            {/* Delete Confirmation Modal */}
+            <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Delete Project</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                        <p className="text-gray-600 dark:text-gray-400">
+                            Are you sure you want to delete "{selectedProject?.title}"? This action cannot be undone.
+                        </p>
+                        <div className="flex justify-end space-x-2">
+                            <Button variant="outline" onClick={() => setIsDeleteModalOpen(false)}>
+                                Cancel
+                            </Button>
+                            <Button variant="destructive" onClick={deleteProject}>
+                                Delete Project
                             </Button>
                         </div>
                     </div>
+                </DialogContent>
+            </Dialog>
+        </div>
+    )
+}
 
-                    <div>
-                        <Label>Features</Label>
-                        <div className="space-y-2">
-                            {formData.features.map((feature, index) => (
-                                <div key={index} className="flex space-x-2">
-                                    <Input
-                                        value={feature}
-                                        onChange={(e) => handleFeatureChange(index, e.target.value)}
-                                        placeholder="e.g., User authentication, Real-time updates"
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => removeFeature(index)}
-                                        className="text-red-600 hover:text-red-700"
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                            ))}
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={addFeature}
-                                className="w-full"
-                            >
-                                <Plus className="mr-2 h-4 w-4" />
-                                Add Feature
-                            </Button>
-                        </div>
-                    </div>
+// Project Form Component
+interface ProjectFormProps {
+    formData: any
+    setFormData: (data: any) => void
+    onSubmit: () => void
+    onCancel: () => void
+    submitText: string
+}
 
-                    <div>
-                        <Label>Highlights</Label>
-                        <div className="space-y-2">
-                            {formData.highlights.map((highlight, index) => (
-                                <div key={index} className="flex space-x-2">
-                                    <Input
-                                        value={highlight}
-                                        onChange={(e) => handleHighlightChange(index, e.target.value)}
-                                        placeholder="e.g., High Performance, Scalable Architecture"
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => removeHighlight(index)}
-                                        className="text-red-600 hover:text-red-700"
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                            ))}
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={addHighlight}
-                                className="w-full"
-                            >
-                                <Plus className="mr-2 h-4 w-4" />
-                                Add Highlight
-                            </Button>
-                        </div>
-                    </div>
+function ProjectForm({ formData, setFormData, onSubmit, onCancel, submitText }: ProjectFormProps) {
+    return (
+        <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <Label htmlFor="title">Title *</Label>
+                    <Input
+                        id="title"
+                        value={formData.title}
+                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                        placeholder="Project title"
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="category">Category *</Label>
+                    <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="AI/ML Projects">AI/ML Projects</SelectItem>
+                            <SelectItem value="Enterprise Applications">Enterprise Applications</SelectItem>
+                            <SelectItem value="E-commerce Solutions">E-commerce Solutions</SelectItem>
+                            <SelectItem value="Real-time Systems">Real-time Systems</SelectItem>
+                            <SelectItem value="Web Applications">Web Applications</SelectItem>
+                            <SelectItem value="Mobile Apps">Mobile Apps</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
 
-                    <div>
-                        <Label htmlFor="color">Color Theme</Label>
-                        <select
-                            id="color"
-                            value={formData.color}
-                            onChange={(e) => handleInputChange('color', e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
-                        >
-                            <option value="from-blue-500 to-purple-500">Blue to Purple</option>
-                            <option value="from-green-500 to-emerald-500">Green to Emerald</option>
-                            <option value="from-orange-500 to-red-500">Orange to Red</option>
-                            <option value="from-purple-500 to-pink-500">Purple to Pink</option>
-                            <option value="from-indigo-500 to-blue-500">Indigo to Blue</option>
-                            <option value="from-yellow-500 to-orange-500">Yellow to Orange</option>
-                        </select>
-                    </div>
+            <div>
+                <Label htmlFor="description">Description *</Label>
+                <Textarea
+                    id="description"
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    placeholder="Project description"
+                    rows={3}
+                />
+            </div>
 
-                    <div className="flex justify-end space-x-3 pt-4">
-                        <Button type="button" variant="outline" onClick={handleCloseModal}>
-                            Cancel
-                        </Button>
-                        <Button type="submit" className="bg-blue-600 hover:bg-blue-700">
-                            {editingProject ? 'Update Project' : 'Add Project'}
-                        </Button>
-                    </div>
-                </form>
-            </Modal>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <Label htmlFor="technologies">Technologies * (comma-separated)</Label>
+                    <Input
+                        id="technologies"
+                        value={formData.technologies}
+                        onChange={(e) => setFormData({ ...formData, technologies: e.target.value })}
+                        placeholder="React, Node.js, MongoDB"
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="status">Status</Label>
+                    <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value })}>
+                        <SelectTrigger>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="active">Active</SelectItem>
+                            <SelectItem value="completed">Completed</SelectItem>
+                            <SelectItem value="archived">Archived</SelectItem>
+                            <SelectItem value="in-progress">In Progress</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <Label htmlFor="features">Features (comma-separated)</Label>
+                    <Input
+                        id="features"
+                        value={formData.features}
+                        onChange={(e) => setFormData({ ...formData, features: e.target.value })}
+                        placeholder="Feature 1, Feature 2, Feature 3"
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="highlights">Highlights (comma-separated)</Label>
+                    <Input
+                        id="highlights"
+                        value={formData.highlights}
+                        onChange={(e) => setFormData({ ...formData, highlights: e.target.value })}
+                        placeholder="Highlight 1, Highlight 2"
+                    />
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <Label htmlFor="complexity">Complexity</Label>
+                    <Select value={formData.complexity} onValueChange={(value) => setFormData({ ...formData, complexity: value })}>
+                        <SelectTrigger>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="basic">Basic</SelectItem>
+                            <SelectItem value="standard">Standard</SelectItem>
+                            <SelectItem value="premium">Premium</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div>
+                    <Label htmlFor="color">Color Theme</Label>
+                    <Select value={formData.color} onValueChange={(value) => setFormData({ ...formData, color: value })}>
+                        <SelectTrigger>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="from-blue-500 to-purple-500">Blue to Purple</SelectItem>
+                            <SelectItem value="from-purple-500 to-pink-500">Purple to Pink</SelectItem>
+                            <SelectItem value="from-green-500 to-emerald-500">Green to Emerald</SelectItem>
+                            <SelectItem value="from-orange-500 to-red-500">Orange to Red</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <Label htmlFor="liveUrl">Live URL</Label>
+                    <Input
+                        id="liveUrl"
+                        value={formData.liveUrl}
+                        onChange={(e) => setFormData({ ...formData, liveUrl: e.target.value })}
+                        placeholder="https://project.com"
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="githubUrl">GitHub URL</Label>
+                    <Input
+                        id="githubUrl"
+                        value={formData.githubUrl}
+                        onChange={(e) => setFormData({ ...formData, githubUrl: e.target.value })}
+                        placeholder="https://github.com/user/project"
+                    />
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <Label htmlFor="client">Client</Label>
+                    <Input
+                        id="client"
+                        value={formData.client}
+                        onChange={(e) => setFormData({ ...formData, client: e.target.value })}
+                        placeholder="Client name"
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="budget">Budget ($)</Label>
+                    <Input
+                        id="budget"
+                        type="number"
+                        value={formData.budget}
+                        onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                        placeholder="5000"
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="teamSize">Team Size</Label>
+                    <Input
+                        id="teamSize"
+                        type="number"
+                        value={formData.teamSize}
+                        onChange={(e) => setFormData({ ...formData, teamSize: e.target.value })}
+                        placeholder="3"
+                    />
+                </div>
+            </div>
+
+            <div className="flex items-center space-x-2">
+                <input
+                    type="checkbox"
+                    id="featured"
+                    checked={formData.featured}
+                    onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
+                    className="rounded border-gray-300"
+                />
+                <Label htmlFor="featured">Featured Project</Label>
+            </div>
+
+            <div className="flex justify-end space-x-2 pt-4">
+                <Button variant="outline" onClick={onCancel}>
+                    Cancel
+                </Button>
+                <Button onClick={onSubmit}>
+                    {submitText}
+                </Button>
+            </div>
         </div>
     )
 }

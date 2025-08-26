@@ -29,12 +29,24 @@ export function ProjectsSection({ projects: propProjects }: { projects?: any[] }
       if (!response.ok) {
         throw new Error('Failed to fetch projects')
       }
-      const data = await response.json()
-      setProjects(data)
+      const result = await response.json()
+
+      // Handle the new API response structure
+      if (result.success && result.data && Array.isArray(result.data)) {
+        setProjects(result.data)
+      } else if (Array.isArray(result)) {
+        // Fallback for old API format
+        setProjects(result)
+      } else {
+        console.warn('Unexpected API response format:', result)
+        setProjects([])
+      }
+
       setError(null)
     } catch (err) {
       console.error('Error fetching projects:', err)
       setError(err instanceof Error ? err.message : 'Failed to fetch projects')
+      setProjects([])
     } finally {
       setLoading(false)
     }

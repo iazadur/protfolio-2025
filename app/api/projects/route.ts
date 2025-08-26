@@ -1,88 +1,130 @@
 import { NextRequest, NextResponse } from 'next/server'
-import clientPromise from '@/lib/mongodb'
-import { ObjectId } from 'mongodb'
-import { z } from 'zod'
-import { getServerSession } from 'next-auth'
+import { connectToDatabase } from '@/lib/mongodb'
 
-// GET all projects
-export async function GET() {
+// GET /api/projects - Fetch all projects
+export async function GET(request: NextRequest) {
   try {
-    const client = await clientPromise
-    const db = client.db('portfolio')
+    const { db } = await connectToDatabase()
+    const projectsCollection = db.collection('projects')
 
-    const projects = await db.collection('projects').find({}).toArray()
+    // Get query parameters
+    const { searchParams } = new URL(request.url)
+    const category = searchParams.get('category')
+    const status = searchParams.get('status')
+    const featured = searchParams.get('featured')
+    const limit = parseInt(searchParams.get('limit') || '50')
+    const page = parseInt(searchParams.get('page') || '1')
+    const sortBy = searchParams.get('sortBy') || 'createdAt'
+    const sortOrder = searchParams.get('sortOrder') || 'desc'
 
-    return NextResponse.json(projects)
+    // Build filter object
+    const filter: any = {}
+
+    if (category && category !== 'all') {
+      filter.category = category
+    }
+
+    if (status && status !== 'all') {
+      filter.status = status
+    }
+
+    if (featured) {
+      filter.featured = featured === 'true'
+    }
+
+    // Build sort object
+    const sort: any = {}
+    sort[sortBy] = sortOrder === 'desc' ? -1 : 1
+
+    // Calculate skip value for pagination
+    const skip = (page - 1) * limit
+
+    // Get total count for pagination
+    const totalCount = await projectsCollection.countDocuments(filter)
+
+    // Fetch projects with pagination and sorting
+    const projects = await projectsCollection
+      .find(filter)
+      .sort(sort)
+      .skip(skip)
+      .limit(limit)
+      .toArray()
+
+    // Calculate pagination info
+    const totalPages = Math.ceil(totalCount / limit)
+    const hasNextPage = page < totalPages
+    const hasPrevPage = page > 1
+
+    return NextResponse.json({
+      success: true,
+      data: projects,
+      pagination: {
+        currentPage: page,
+        totalPages,
+        totalCount,
+        hasNextPage,
+        hasPrevPage,
+        limit
+      }
+    })
+
   } catch (error) {
     console.error('Error fetching projects:', error)
     return NextResponse.json(
-      { error: 'Failed to fetch projects' },
+      { success: false, error: 'Failed to fetch projects' },
       { status: 500 }
     )
   }
 }
 
-// POST new project
+// POST /api/projects - Create a new project
 export async function POST(request: NextRequest) {
   try {
-    const client = await clientPromise
-    const db = client.db('portfolio')
+    const { db } = await connectToDatabase()
+    const projectsCollection = db.collection('projects')
 
-    const body = await request.json()
-    const project = {
-      ...body,
-      createdAt: new Date(),
-      updatedAt: new Date()
+    const projectData = await request.json()
+
+    // Validate required fields
+    const requiredFields = ['title', 'description', 'category', 'technologies']
+    for (const field of requiredFields) {
+      if (!projectData[field]) {
+        return NextResponse.json(
+          { success: false, error: `Missing required field: ${field}` },
+          { status: 400 }
+        )
+      }
     }
 
-    const result = await db.collection('projects').insertOne(project)
+    // Add timestamps
+    const now = new Date()
+    const newProject = {
+      ...projectData,
+      createdAt: now,
+      updatedAt: now,
+      // Set default values if not provided
+      status: projectData.status || 'active',
+      featured: projectData.featured || false,
+      complexity: projectData.complexity || 'standard',
+      color: projectData.color || 'from-blue-500 to-purple-500'
+    }
 
-    return NextResponse.json(
-      { message: 'Project created successfully', id: result.insertedId },
-      { status: 201 }
-    )
+    // Insert the project
+    const result = await projectsCollection.insertOne(newProject)
+
+    // Fetch the created project
+    const createdProject = await projectsCollection.findOne({ _id: result.insertedId })
+
+    return NextResponse.json({
+      success: true,
+      data: createdProject,
+      message: 'Project created successfully'
+    }, { status: 201 })
+
   } catch (error) {
     console.error('Error creating project:', error)
     return NextResponse.json(
-      { error: 'Failed to create project' },
-      { status: 500 }
-    )
-  }
-}
-
-// Import zod, getServerSession
-// In POST, PUT, DELETE: check session
-// Use z.object for validation
-export async function DELETE(request: NextRequest) {
-  try {
-    const session = await getServerSession()
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
-    const client = await clientPromise
-    const db = client.db('portfolio')
-
-    const { searchParams } = new URL(request.url)
-    const id = searchParams.get('id')
-
-    if (!id) {
-      return NextResponse.json({ error: 'Missing id parameter' }, { status: 400 })
-    }
-
-    const project = await db.collection('projects').findOne({ _id: new ObjectId(id) })
-
-    if (!project) {
-      return NextResponse.json({ error: 'Project not found' }, { status: 404 })
-    }
-
-    await db.collection('projects').deleteOne({ _id: new ObjectId(id) })
-
-    return NextResponse.json({ message: 'Project deleted successfully' })
-  } catch (error) {
-    console.error('Error deleting project:', error)
-    return NextResponse.json(
-      { error: 'Failed to delete project' },
+      { success: false, error: 'Failed to create project' },
       { status: 500 }
     )
   }

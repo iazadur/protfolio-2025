@@ -1,102 +1,153 @@
 import { NextRequest, NextResponse } from 'next/server'
-import clientPromise from '@/lib/mongodb'
+import { connectToDatabase } from '@/lib/mongodb'
 import { ObjectId } from 'mongodb'
 
-// GET single project
+// GET /api/projects/[id] - Fetch a single project
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: { id: string } }
 ) {
   try {
-    const { id } = await params
-    const client = await clientPromise
-    const db = client.db('portfolio')
+    const { db } = await connectToDatabase()
+    const projectsCollection = db.collection('projects')
 
-    const project = await db.collection('projects').findOne({
-      _id: new ObjectId(id)
-    })
+    const { id } = params
+
+    // Validate ObjectId
+    if (!ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid project ID' },
+        { status: 400 }
+      )
+    }
+
+    const project = await projectsCollection.findOne({ _id: new ObjectId(id) })
 
     if (!project) {
       return NextResponse.json(
-        { error: 'Project not found' },
+        { success: false, error: 'Project not found' },
         { status: 404 }
       )
     }
 
-    return NextResponse.json(project)
+    return NextResponse.json({
+      success: true,
+      data: project
+    })
+
   } catch (error) {
     console.error('Error fetching project:', error)
     return NextResponse.json(
-      { error: 'Failed to fetch project' },
+      { success: false, error: 'Failed to fetch project' },
       { status: 500 }
     )
   }
 }
 
-// PUT update project
+// PUT /api/projects/[id] - Update a project
 export async function PUT(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: { id: string } }
 ) {
   try {
-    const { id } = await params
-    const client = await clientPromise
-    const db = client.db('portfolio')
+    const { db } = await connectToDatabase()
+    const projectsCollection = db.collection('projects')
 
-    const body = await request.json()
-    const updateData = {
-      ...body,
+    const { id } = params
+    const updateData = await request.json()
+
+    // Validate ObjectId
+    if (!ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid project ID' },
+        { status: 400 }
+      )
+    }
+
+    // Validate required fields
+    const requiredFields = ['title', 'description', 'category', 'technologies']
+    for (const field of requiredFields) {
+      if (!updateData[field]) {
+        return NextResponse.json(
+          { success: false, error: `Missing required field: ${field}` },
+          { status: 400 }
+        )
+      }
+    }
+
+    // Add updated timestamp
+    const updatePayload = {
+      ...updateData,
       updatedAt: new Date()
     }
 
-    const result = await db.collection('projects').updateOne(
+    const result = await projectsCollection.updateOne(
       { _id: new ObjectId(id) },
-      { $set: updateData }
+      { $set: updatePayload }
     )
 
     if (result.matchedCount === 0) {
       return NextResponse.json(
-        { error: 'Project not found' },
+        { success: false, error: 'Project not found' },
         { status: 404 }
       )
     }
 
-    return NextResponse.json({ message: 'Project updated successfully' })
+    // Fetch the updated project
+    const updatedProject = await projectsCollection.findOne({ _id: new ObjectId(id) })
+
+    return NextResponse.json({
+      success: true,
+      data: updatedProject,
+      message: 'Project updated successfully'
+    })
+
   } catch (error) {
     console.error('Error updating project:', error)
     return NextResponse.json(
-      { error: 'Failed to update project' },
+      { success: false, error: 'Failed to update project' },
       { status: 500 }
     )
   }
 }
 
-// DELETE project
+// DELETE /api/projects/[id] - Delete a project
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: { id: string } }
 ) {
   try {
-    const { id } = await params
-    const client = await clientPromise
-    const db = client.db('portfolio')
+    const { db } = await connectToDatabase()
+    const projectsCollection = db.collection('projects')
 
-    const result = await db.collection('projects').deleteOne({
-      _id: new ObjectId(id)
-    })
+    const { id } = params
+
+    // Validate ObjectId
+    if (!ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid project ID' },
+        { status: 400 }
+      )
+    }
+
+    const result = await projectsCollection.deleteOne({ _id: new ObjectId(id) })
 
     if (result.deletedCount === 0) {
       return NextResponse.json(
-        { error: 'Project not found' },
+        { success: false, error: 'Project not found' },
         { status: 404 }
       )
     }
 
-    return NextResponse.json({ message: 'Project deleted successfully' })
+    return NextResponse.json({
+      success: true,
+      message: 'Project deleted successfully'
+    })
+
   } catch (error) {
     console.error('Error deleting project:', error)
     return NextResponse.json(
-      { error: 'Failed to delete project' },
+      { success: false, error: 'Failed to delete project' },
       { status: 500 }
     )
   }
