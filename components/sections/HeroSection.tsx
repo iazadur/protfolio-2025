@@ -134,7 +134,7 @@ export function HeroSection({ profile }: { profile?: any }) {
           className="flex items-center justify-center space-x-6 mb-12"
         >
           <motion.a
-            href={profile?.github || 'https://github.com/iamazadur'}
+            href={profile?.github || 'https://github.com/iazadur'}
             target="_blank"
             rel="noopener noreferrer"
             whileHover={{ scale: 1.1, y: -5 }}

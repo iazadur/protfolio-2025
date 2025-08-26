@@ -7,7 +7,7 @@ export function Footer() {
   const socialLinks = [
     {
       icon: Github,
-      href: 'https://github.com/iamazadur',
+      href: 'https://github.com/iazadur',
       label: 'GitHub'
     },
     {
@@ -47,7 +47,7 @@ export function Footer() {
               Azadur Rahman
             </h3>
             <p className="text-gray-400 leading-relaxed mb-4">
-              AI Engineer & Full Stack Developer passionate about creating intelligent web applications 
+              AI Engineer & Full Stack Developer passionate about creating intelligent web applications
               and leveraging cutting-edge AI/ML technologies to solve complex real-world problems.
             </p>
             <div className="flex space-x-4">

@@ -21,7 +21,7 @@ export async function GET() {
                     location: 'Dhaka, Bangladesh'
                 },
                 socialLinks: {
-                    github: 'https://github.com/iamazadur',
+                    github: 'https://github.com/iazadur',
                     linkedin: 'https://linkedin.com/in/iamazadur',
                     twitter: '',
                     website: ''

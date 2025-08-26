@@ -13,7 +13,7 @@ PERSONAL INFO:
 - Title: Full Stack Engineer & AI Enthusiast
 - Location: Dhaka, Bangladesh
 - Email: iamazadur@gmail.com
-- GitHub: https://github.com/iamazadur
+- GitHub: https://github.com/iazadur
 - LinkedIn: https://linkedin.com/in/iamazadur
 
 EXPERIENCE:
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
 
     if (!openai) {
       return NextResponse.json(
-        { 
+        {
           reply: "I'm currently offline, but I'd be happy to help you learn about Azadur Rahman! You can reach out to him directly at iamazadur@gmail.com or check out his portfolio for more information about his AI and development expertise.",
           offline: true
         },
@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET() {
-  return NextResponse.json({ 
+  return NextResponse.json({
     message: 'AI Chat API is running',
     status: 'healthy'
   })

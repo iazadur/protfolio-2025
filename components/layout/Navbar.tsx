@@ -69,7 +69,7 @@ export function Navbar({ profile }: { profile?: any }) {
           {/* Social Links */}
           <div className="hidden md:flex items-center space-x-4">
             <motion.a
-              href="https://github.com/iamazadur"
+              href="https://github.com/iazadur"
               target="_blank"
               rel="noopener noreferrer"
               whileHover={{ scale: 1.1 }}
@@ -135,7 +135,7 @@ export function Navbar({ profile }: { profile?: any }) {
               ))}
               <div className="flex items-center space-x-4 px-3 py-2">
                 <motion.a
-                  href="https://github.com/iamazadur"
+                  href="https://github.com/iazadur"
                   target="_blank"
                   rel="noopener noreferrer"
                   whileHover={{ scale: 1.1 }}

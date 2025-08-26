@@ -1,12 +1,23 @@
 // API client for fetching data from the backend
 
+// Helper function to get the base URL for API calls
+function getBaseUrl() {
+    if (typeof window !== 'undefined') {
+        // Client-side: use relative URL
+        return ''
+    } else {
+        // Server-side: use absolute URL
+        return process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
+    }
+}
+
 /**
  * Server-side function to fetch all portfolio data at once
  * This is used for server-side rendering and SEO optimization
  */
 export async function getPortfolioData() {
     try {
-        const [profile, projects, experiences, skills, services] = await Promise.all([
+        const [profile, projects, experiences, skills, services] = await Promise.allSettled([
             getProfile(),
             getProjects(),
             getExperiences(),
@@ -15,11 +26,11 @@ export async function getPortfolioData() {
         ])
 
         return {
-            profile,
-            projects,
-            experiences,
-            skills,
-            services
+            profile: profile.status === 'fulfilled' ? profile.value : null,
+            projects: projects.status === 'fulfilled' ? projects.value : [],
+            experiences: experiences.status === 'fulfilled' ? experiences.value : [],
+            skills: skills.status === 'fulfilled' ? skills.value : [],
+            services: services.status === 'fulfilled' ? services.value : []
         }
     } catch (error) {
         console.error('Error fetching portfolio data:', error)
@@ -38,29 +49,44 @@ export async function getPortfolioData() {
  * Fetch profile data
  */
 export async function getProfile() {
-    const res = await fetch('/api/profile');
-    if (!res.ok) {
-        throw new Error('Failed to fetch profile');
+    try {
+        const baseUrl = getBaseUrl()
+        const res = await fetch(`${baseUrl}/api/profile`);
+        if (!res.ok) {
+            console.warn('Profile API returned non-OK status:', res.status)
+            return null
+        }
+        return res.json();
+    } catch (error) {
+        console.error('Error fetching profile:', error)
+        return null
     }
-    return res.json();
 }
 
 /**
  * Fetch all projects
  */
 export async function getProjects() {
-    const res = await fetch('/api/projects');
-    if (!res.ok) {
-        throw new Error('Failed to fetch projects');
+    try {
+        const baseUrl = getBaseUrl()
+        const res = await fetch(`${baseUrl}/api/projects`);
+        if (!res.ok) {
+            console.warn('Projects API returned non-OK status:', res.status)
+            return []
+        }
+        return res.json();
+    } catch (error) {
+        console.error('Error fetching projects:', error)
+        return []
     }
-    return res.json();
 }
 
 /**
  * Fetch a single project by ID
  */
 export async function getProject(id: string) {
-    const res = await fetch(`/api/projects/${id}`);
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/projects/${id}`);
     if (!res.ok) {
         throw new Error('Failed to fetch project');
     }
@@ -71,40 +97,62 @@ export async function getProject(id: string) {
  * Fetch all experiences
  */
 export async function getExperiences() {
-    const res = await fetch('/api/experiences');
-    if (!res.ok) {
-        throw new Error('Failed to fetch experiences');
+    try {
+        const baseUrl = getBaseUrl()
+        const res = await fetch(`${baseUrl}/api/experiences`);
+        if (!res.ok) {
+            console.warn('Experiences API returned non-OK status:', res.status)
+            return []
+        }
+        return res.json();
+    } catch (error) {
+        console.error('Error fetching experiences:', error)
+        return []
     }
-    return res.json();
 }
 
 /**
  * Fetch all skills
  */
 export async function getSkills() {
-    const res = await fetch('/api/skills');
-    if (!res.ok) {
-        throw new Error('Failed to fetch skills');
+    try {
+        const baseUrl = getBaseUrl()
+        const res = await fetch(`${baseUrl}/api/skills`);
+        if (!res.ok) {
+            console.warn('Skills API returned non-OK status:', res.status)
+            return []
+        }
+        return res.json();
+    } catch (error) {
+        console.error('Error fetching skills:', error)
+        return []
     }
-    return res.json();
 }
 
 /**
  * Fetch all services
  */
 export async function getServices() {
-    const res = await fetch('/api/services');
-    if (!res.ok) {
-        throw new Error('Failed to fetch services');
+    try {
+        const baseUrl = getBaseUrl()
+        const res = await fetch(`${baseUrl}/api/services`);
+        if (!res.ok) {
+            console.warn('Services API returned non-OK status:', res.status)
+            return []
+        }
+        return res.json();
+    } catch (error) {
+        console.error('Error fetching services:', error)
+        return []
     }
-    return res.json();
 }
 
 /**
  * Send a contact message
  */
 export async function sendMessage(data: any) {
-    const res = await fetch('/api/messages', {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/messages`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -127,7 +175,8 @@ export async function sendMessage(data: any) {
  * Fetch admin dashboard data
  */
 export async function getAdminDashboard() {
-    const res = await fetch('/api/admin');
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/admin`);
     if (!res.ok) {
         throw new Error('Failed to fetch admin dashboard data');
     }
@@ -138,7 +187,8 @@ export async function getAdminDashboard() {
  * Update profile
  */
 export async function updateProfile(data: any) {
-    const res = await fetch('/api/profile', {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/profile`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
@@ -156,7 +206,8 @@ export async function updateProfile(data: any) {
  * Create project
  */
 export async function createProject(data: any) {
-    const res = await fetch('/api/projects', {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/projects`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -174,7 +225,8 @@ export async function createProject(data: any) {
  * Update project
  */
 export async function updateProject(id: string, data: any) {
-    const res = await fetch(`/api/projects/${id}`, {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/projects/${id}`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
@@ -192,7 +244,8 @@ export async function updateProject(id: string, data: any) {
  * Delete project
  */
 export async function deleteProject(id: string) {
-    const res = await fetch(`/api/projects/${id}`, {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/projects/${id}`, {
         method: 'DELETE',
     });
 
@@ -206,7 +259,8 @@ export async function deleteProject(id: string) {
  * Create experience
  */
 export async function createExperience(data: any) {
-    const res = await fetch('/api/experiences', {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/experiences`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -224,7 +278,8 @@ export async function createExperience(data: any) {
  * Update experience
  */
 export async function updateExperience(id: string, data: any) {
-    const res = await fetch(`/api/experiences/${id}`, {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/experiences/${id}`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
@@ -242,7 +297,8 @@ export async function updateExperience(id: string, data: any) {
  * Delete experience
  */
 export async function deleteExperience(id: string) {
-    const res = await fetch(`/api/experiences/${id}`, {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/experiences/${id}`, {
         method: 'DELETE',
     });
 
@@ -256,7 +312,8 @@ export async function deleteExperience(id: string) {
  * Create skill
  */
 export async function createSkill(data: any) {
-    const res = await fetch('/api/skills', {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/skills`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -274,7 +331,8 @@ export async function createSkill(data: any) {
  * Update skill
  */
 export async function updateSkill(id: string, data: any) {
-    const res = await fetch(`/api/skills/${id}`, {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/skills/${id}`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
@@ -292,7 +350,8 @@ export async function updateSkill(id: string, data: any) {
  * Delete skill
  */
 export async function deleteSkill(id: string) {
-    const res = await fetch(`/api/skills/${id}`, {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/skills/${id}`, {
         method: 'DELETE',
     });
 
@@ -306,7 +365,8 @@ export async function deleteSkill(id: string) {
  * Create service
  */
 export async function createService(data: any) {
-    const res = await fetch('/api/services', {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/services`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -324,7 +384,8 @@ export async function createService(data: any) {
  * Update service
  */
 export async function updateService(id: string, data: any) {
-    const res = await fetch(`/api/services/${id}`, {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/services/${id}`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
@@ -342,7 +403,8 @@ export async function updateService(id: string, data: any) {
  * Delete service
  */
 export async function deleteService(id: string) {
-    const res = await fetch(`/api/services/${id}`, {
+    const baseUrl = getBaseUrl()
+    const res = await fetch(`${baseUrl}/api/services/${id}`, {
         method: 'DELETE',
     });
 

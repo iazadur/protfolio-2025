@@ -255,7 +255,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ## 📞 Contact
 
 - **Email**: iamazadur@gmail.com
-- **GitHub**: [@iamazadur](https://github.com/iamazadur)
+- **GitHub**: [@iazadur](https://github.com/iazadur)
 - **LinkedIn**: [Azadur Rahman](https://linkedin.com/in/iamazadur)
 
 ## 🙏 Acknowledgments
