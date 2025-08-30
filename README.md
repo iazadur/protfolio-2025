@@ -270,3 +270,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 **Built with ❤️ using Next.js, TypeScript, and Tailwind CSS**
 
 _This portfolio showcases the perfect blend of AI engineering expertise and modern web development practices._
+# protfolio-2025
