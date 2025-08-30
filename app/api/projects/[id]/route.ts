@@ -5,13 +5,13 @@ import { ObjectId } from 'mongodb'
 // GET /api/projects/[id] - Fetch a single project
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
     const { db } = await connectToDatabase()
     const projectsCollection = db.collection('projects')
 
-    const { id } = params
+    const { id } = await context.params
 
     // Validate ObjectId
     if (!ObjectId.isValid(id)) {
@@ -47,13 +47,13 @@ export async function GET(
 // PUT /api/projects/[id] - Update a project
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
     const { db } = await connectToDatabase()
     const projectsCollection = db.collection('projects')
 
-    const { id } = params
+    const { id } = await context.params
     const updateData = await request.json()
 
     // Validate ObjectId
@@ -114,13 +114,13 @@ export async function PUT(
 // DELETE /api/projects/[id] - Delete a project
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
     const { db } = await connectToDatabase()
     const projectsCollection = db.collection('projects')
 
-    const { id } = params
+    const { id } = await context.params
 
     // Validate ObjectId
     if (!ObjectId.isValid(id)) {
@@ -135,7 +135,7 @@ export async function DELETE(
     if (result.deletedCount === 0) {
       return NextResponse.json(
         { success: false, error: 'Project not found' },
-        { status: 404 }
+        { status: 400 }
       )
     }
 

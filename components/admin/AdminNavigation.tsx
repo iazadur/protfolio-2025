@@ -80,8 +80,8 @@ export default function AdminNavigation() {
                                     key={item.id}
                                     href={item.href}
                                     className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive
-                                            ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
-                                            : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'
+                                        ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                                        : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'
                                         }`}
                                 >
                                     <div className="flex items-center space-x-2">
@@ -159,8 +159,8 @@ export default function AdminNavigation() {
                                     key={item.id}
                                     href={item.href}
                                     className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${isActive
-                                            ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
-                                            : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'
+                                        ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                                        : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'
                                         }`}
                                     onClick={() => setIsMobileMenuOpen(false)}
                                 >

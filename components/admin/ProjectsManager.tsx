@@ -31,6 +31,7 @@ import { Project } from '@/lib/types'
 interface ProjectsResponse {
     success: boolean
     data: Project[]
+    error?: string
     pagination: {
         currentPage: number
         totalPages: number

@@ -26,7 +26,15 @@ export default function ServicesManager() {
     const [loading, setLoading] = useState(true)
     const [showModal, setShowModal] = useState(false)
     const [editingService, setEditingService] = useState<Service | null>(null)
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<{
+        title: string
+        description: string
+        icon: string
+        features: string[]
+        price: string
+        category: string
+        isActive: boolean
+    }>({
         title: '',
         description: '',
         icon: '',
@@ -198,7 +206,11 @@ export default function ServicesManager() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <DataTable columns={columns} data={tableData} />
+                    <DataTable
+                        title="Services"
+                        columns={columns}
+                        data={tableData}
+                    />
                 </CardContent>
             </Card>
 
@@ -215,14 +227,14 @@ export default function ServicesManager() {
                     <FormField
                         label="Title"
                         value={formData.title}
-                        onChange={(value) => setFormData(prev => ({ ...prev, title: value }))}
+                        onChange={(value) => setFormData(prev => ({ ...prev, title: String(value) }))}
                         required
                     />
 
                     <FormField
                         label="Description"
                         value={formData.description}
-                        onChange={(value) => setFormData(prev => ({ ...prev, description: value }))}
+                        onChange={(value) => setFormData(prev => ({ ...prev, description: String(value) }))}
                         type="textarea"
                         required
                     />
@@ -230,21 +242,21 @@ export default function ServicesManager() {
                     <FormField
                         label="Icon (CSS class or emoji)"
                         value={formData.icon}
-                        onChange={(value) => setFormData(prev => ({ ...prev, icon: value }))}
+                        onChange={(value) => setFormData(prev => ({ ...prev, icon: String(value) }))}
                         placeholder="e.g., 🚀 or icon-class"
                     />
 
                     <FormField
                         label="Category"
                         value={formData.category}
-                        onChange={(value) => setFormData(prev => ({ ...prev, category: value }))}
+                        onChange={(value) => setFormData(prev => ({ ...prev, category: String(value) }))}
                         required
                     />
 
                     <FormField
                         label="Price"
                         value={formData.price}
-                        onChange={(value) => setFormData(prev => ({ ...prev, price: value }))}
+                        onChange={(value) => setFormData(prev => ({ ...prev, price: String(value) }))}
                         placeholder="e.g., $99/month or Contact for quote"
                     />
 
